@@ -1,0 +1,33 @@
+.ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid transparent;
+  border-radius: var(--radius-pill); font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast); }
+.ui-btn:active:not(:disabled) { transform: translateY(1px); }
+.ui-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ui-btn--sm { height: 32px; padding: 0 var(--space-3); font-size: var(--fs-12); }
+.ui-btn--md { height: 40px; padding: 0 var(--space-4); font-size: var(--fs-14); }
+.ui-btn--lg { height: 48px; padding: 0 var(--space-6); font-size: var(--fs-16); }
+.ui-btn--icon.ui-btn--sm { width: 32px; padding: 0; }
+.ui-btn--icon.ui-btn--md { width: 40px; padding: 0; }
+.ui-btn--icon.ui-btn--lg { width: 48px; padding: 0; }
+.ui-btn--full { width: 100%; }
+/* 主要按鈕為紫到青橫向漸層(REQ-0037 R-04);按鈕有 1px 透明邊,background-origin 取 border-box 漸層才不會在邊上重鋪;滑過漸層為瞬間切換(漸層沒有過渡動畫) */
+.ui-btn--primary { background: var(--action-primary-fill); background-origin: border-box; color: var(--action-primary-text); box-shadow: var(--shadow-action); }
+.ui-btn--primary:hover:not(:disabled) { background: var(--action-primary-fill-hover); background-origin: border-box; box-shadow: var(--shadow-action-hover); }
+.ui-btn--primary:active:not(:disabled) { filter: brightness(.92); box-shadow: none; }
+.ui-btn--secondary { background: var(--glass-raised); color: var(--text-primary); border-color: var(--glass-border-strong); }
+.ui-btn--secondary:hover:not(:disabled) { border-color: var(--focus-ring); }
+.ui-btn--ghost { background: transparent; color: var(--text-secondary); }
+.ui-btn--ghost:not(.ui-btn--icon) { color: var(--text-link); } /* 文字鈕(有文字的 ghost)用連結色;純圖示的維持次要文字色 */
+.ui-btn--ghost:hover:not(:disabled) { background: var(--glass-raised); }
+.ui-btn--ghost.ui-btn--icon:hover:not(:disabled) { color: var(--text-primary); }
+
+.ui-btn--dot { position: relative; }
+.ui-btn--dot::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--bg-base); }
+
+/* 數量標記:右上角的小圓角方塊,底色同未讀紅點(--danger),字色用固定深色 --on-status-text(對比約 4.7:1,深淺色相同);輔助名稱由呼叫端帶上數量 */
+.ui-btn--count { position: relative; }
+.ui-btn__count { position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill);
+  background: var(--danger); color: var(--on-status-text); font-size: var(--fs-12); line-height: 16px; font-weight: 700; text-align: center; box-shadow: 0 0 0 2px var(--bg-base); pointer-events: none; }
+/* 「已展開」樣式(開著面板的獎勵面板入口):只作用在頂部列的按鈕,避免影響其他帶 aria-expanded 的 ghost 按鈕(例如側導航收合鈕);底色同 hover */
+.topbar__actions .ui-btn--ghost[aria-expanded="true"] { background: var(--glass-raised); color: var(--text-primary); }

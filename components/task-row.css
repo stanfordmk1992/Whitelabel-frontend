@@ -1,0 +1,19 @@
+/* 任務列:固定高度(不論內容);有 href 時整列可點,滑過只變底色,聚焦外環往內縮(不被捲動區切掉) */
+.ui-taskrow, .ui-taskrow-list { --taskrow-h: 72px; }
+.ui-taskrow { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; height: var(--taskrow-h); flex: none; padding: 0 var(--space-3);
+  background: transparent; border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-primary); text-align: left; }
+a.ui-taskrow { cursor: pointer; }
+a.ui-taskrow:hover { background: var(--bg-raised); }
+a.ui-taskrow:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ui-taskrow__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; background: var(--bg-raised); border-radius: var(--radius-sm); color: var(--text-link); }
+.ui-taskrow__main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ui-taskrow__title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-taskrow__desc { font-size: var(--fs-12); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-taskrow__meta { flex: none; font-size: var(--fs-12); color: var(--text-muted); }
+.ui-taskrow .ui-btn { flex: none; }
+.ui-taskrow .ui-progress__head { gap: var(--space-2); }
+.ui-taskrow .ui-progress__head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-taskrow .ui-progress__head > span:last-child { flex: none; }
+/* 清單容器:可視高度 = 3.2 條列 + 3 個間距(第 4 條露出約 0.2 列);自己捲動;被外層壓縮時(彈層上限 80%)跟著縮短 */
+.ui-taskrow-list { display: grid; align-content: start; gap: var(--space-2); flex: 0 1 auto; min-height: 0; overflow-y: auto;
+  max-height: calc(3.2 * var(--taskrow-h) + 3 * var(--space-2)); }

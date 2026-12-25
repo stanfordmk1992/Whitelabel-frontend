@@ -1,0 +1,7 @@
+.ui-progress { display: grid; gap: var(--space-1); }
+.ui-progress__head { display: flex; justify-content: space-between; font-size: var(--fs-12); color: var(--text-secondary); }
+.ui-progress__bar { height: 6px; background: var(--bg-raised); border-radius: var(--radius-sm); overflow: hidden; }
+.ui-progress__fill { display: block; height: 100%; background: var(--action-primary); transition: width var(--dur-base) var(--ease); }
+/* 標記線(例如保級線):位置由 left 百分比決定,線比進度條略高 */
+.ui-progress__track { position: relative; }
+.ui-progress__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--warning); border-radius: 1px; }

@@ -1,0 +1,12 @@
+/* 區塊標題(圓潤分層):無左側藍條,標題 18px 粗體,右側「查看全部」為膠囊連結 */
+.ui-sec { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.ui-sec__title { font-size: var(--fs-18); font-weight: 800; color: var(--text-primary); }
+/* 標題圖示(REQ-0010 FP-07):手機(≤959)才顯示;在標題文字左側垂直置中,標題不換行 */
+.ui-sec__title--icon { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; white-space: nowrap; }
+.ui-sec__icon { display: none; flex: none; color: var(--text-link); }
+@media (max-width: 959px) { .ui-sec__icon { display: inline-flex; } }
+/* 「查看更多」為外框膠囊:透明底 + 1px 內描邊(用 box-shadow,不改盒子尺寸;REQ-0037 UI-07) */
+.ui-sec__link { display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: transparent; box-shadow: inset 0 0 0 1px var(--glass-border-strong);
+  color: var(--text-muted); font-weight: 600; font-size: var(--fs-12); transition: color var(--dur-fast), background var(--dur-fast); }
+.ui-sec__link:hover { color: var(--text-primary); background: var(--glass-raised); }
+.ui-sec__tools { display: inline-flex; align-items: center; gap: var(--space-2); }

@@ -1,0 +1,6 @@
+.ui-curcard { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.ui-curcard.is-current { background: var(--active-bg); border-color: var(--active-border); }
+.ui-curcard__head { display: flex; align-items: center; justify-content: space-between; }
+.ui-curcard__amt { font-size: var(--fs-24); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.ui-curcard__note { margin: 0; color: var(--text-muted); font-size: var(--fs-12); }
+.ui-curcard__acts { display: flex; gap: var(--space-2); }

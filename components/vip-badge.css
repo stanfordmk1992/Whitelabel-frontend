@@ -1,0 +1,4 @@
+.ui-vipbadge { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; line-height: 0; }
+.ui-vipbadge img { display: block; width: 36px; height: 36px; }
+.ui-vipbadge.is-fallback { border-radius: 50%; background: var(--bg-raised); border: 1px solid var(--border-strong); box-sizing: border-box; }
+.ui-vipbadge__num { font-size: var(--fs-14); font-weight: 800; line-height: 1; color: var(--text-primary); font-variant-numeric: tabular-nums; }

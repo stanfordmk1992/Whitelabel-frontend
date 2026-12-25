@@ -1,0 +1,9 @@
+.ui-code { display: grid; gap: var(--space-1); min-width: 0; }
+.ui-code__label { font-size: var(--fs-12); color: var(--text-secondary); }
+.ui-code__cells { display: flex; gap: var(--space-2); }
+.ui-code__cell { flex: 1; width: 0; min-width: 0; max-width: 52px; height: 48px; padding: 0; text-align: center; font: inherit; font-size: var(--fs-20); font-weight: 700;
+  font-variant-numeric: tabular-nums; background: var(--bg-base); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  outline: 0; transition: border-color var(--dur-fast); }
+.ui-code__cell:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 3px var(--active-bg); }
+.ui-code.is-error .ui-code__cell { border-color: var(--danger); }
+.ui-code__error { font-size: var(--fs-12); color: var(--danger); }

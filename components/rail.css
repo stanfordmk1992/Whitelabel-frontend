@@ -1,0 +1,18 @@
+.ui-rail__track { display: grid; grid-auto-flow: column; gap: var(--space-3); overflow-x: auto; padding: var(--space-2) 0 var(--space-3); scroll-snap-type: x proximity; }
+.ui-rail__track > * { scroll-snap-align: start; }
+.ui-rail__track--tile { grid-auto-columns: calc((100% - 3 * var(--space-2)) / 3.5); gap: var(--space-2); }
+.ui-rail__track--promo { grid-auto-columns: 78%; gap: var(--space-3); }
+.ui-rail__track--vip { grid-auto-columns: 280px; gap: var(--space-3); }
+/* 「更多」卡:與遊戲圖塊同寬、同比例 845:1184;圖示與文字置中 */
+.ui-rail__more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); aspect-ratio: 845 / 1184; border-radius: var(--radius-lg);
+  background: var(--glass-surface); border: 1px solid var(--glass-border); color: var(--text-secondary); font-size: var(--fs-14); font-weight: 700; white-space: nowrap;
+  transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast); }
+.ui-rail__more:hover { color: var(--text-primary); background: var(--glass-raised); border-color: var(--glass-border-strong); }
+.ui-rail__more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ui-rail__arrows { display: none; gap: var(--space-1); opacity: 0; transition: opacity var(--dur-fast); }
+@media (min-width: 960px) {
+  .ui-rail__track--tile { grid-auto-columns: calc((100% - 6 * var(--space-3)) / 7); gap: var(--space-3); }
+  .ui-rail__track--promo { grid-auto-columns: 300px; gap: var(--space-4); }
+  .ui-rail__arrows { display: inline-flex; }
+  .ui-rail:hover .ui-rail__arrows, .ui-rail:focus-within .ui-rail__arrows { opacity: 1; }
+}

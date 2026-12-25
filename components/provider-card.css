@@ -1,0 +1,12 @@
+/* 供應商卡:標誌圖固定 2:1 完整顯示 + 單行名稱 + 款數;狀態做法同 GameTile(滑過上浮加光暈、按下回落、聚焦內縮外環),外環畫在整張卡上 */
+.ui-provider { display: grid; gap: var(--space-1); min-width: 0; padding: var(--space-3); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); color: var(--text-primary);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-fast); }
+.ui-provider:hover { transform: translateY(-3px); box-shadow: var(--glow-brand); }
+.ui-provider:active { transform: translateY(-1px); }
+.ui-provider:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ui-provider__art { display: grid; place-items: center; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--bg-raised); }
+.ui-provider__art > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ui-provider__art.is-fallback { padding: 0 var(--space-2); }
+.ui-provider__fb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: var(--fs-14); color: var(--text-primary); }
+.ui-provider__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: var(--fs-14); }
+.ui-provider__count { font-size: var(--fs-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; }

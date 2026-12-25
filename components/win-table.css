@@ -1,0 +1,27 @@
+.ui-win .ui-sec__tools { min-width: 0; }
+/* 桌面(≥960):玩家、遊戲、時間、投注金額、派彩 5 欄;派彩欄固定寬,標題與各列才對得齊 */
+.ui-win__head, .ui-win__row { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr) 232px; gap: var(--space-3); align-items: center; padding: 0 var(--space-4); }
+.ui-win__head { height: 32px; color: var(--text-muted); font-size: var(--fs-12); }
+.ui-win__body { display: grid; background: var(--glass-surface); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--glass-border), var(--elev-1); overflow: hidden;
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.ui-win__row { height: 48px; border-bottom: 1px solid var(--glass-border); color: var(--text-secondary); transition: background var(--dur-fast); }
+.ui-win__row:last-child { border-bottom: 0; }
+.ui-win__row:hover { background: var(--glass-raised); }
+.ui-win__row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ui-win__row > span, .ui-win__row > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-win__who { color: var(--text-secondary); }
+.ui-win__game { color: var(--text-primary); font-weight: 600; }
+.ui-win__pay { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.ui-win__row > .ui-win__pay { overflow: visible; }
+.ui-win__amt { color: var(--text-warning); white-space: nowrap; }
+.ui-win__mult { flex: none; white-space: nowrap; }
+.ui-win__mult .ui-badge { white-space: nowrap; }
+.ui-win__head .ui-win__pay { display: block; text-align: right; }
+.ui-win__empty { padding: var(--space-8) var(--space-4); text-align: center; color: var(--text-muted); }
+/* H5(≤959):玩家、遊戲、派彩 3 欄;金額在上、倍數標籤在下(列高隨內容);右側留白避開浮動按鈕(浮動按鈕在這個範圍都顯示) */
+@media (max-width: 959px) {
+  .ui-win__head, .ui-win__row { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) 124px; padding: 0 72px 0 var(--space-3); gap: var(--space-2); }
+  .ui-win__row { height: auto; min-height: 48px; padding-top: var(--space-2); padding-bottom: var(--space-2); }
+  .ui-win__head .ui-win__time, .ui-win__head .ui-win__bet, .ui-win__row .ui-win__time, .ui-win__row .ui-win__bet { display: none; }
+  .ui-win__pay { flex-direction: column; align-items: flex-end; gap: 2px; }
+}

@@ -1,0 +1,130 @@
+/* ============================================================
+   Design Token — 基礎層(全站共用)+ 站台層(brand 可整組替換)
+   命名原則:品牌色階叫 brand,不叫 blue;灰階叫 gray
+   視覺方向:紫色玻璃(深紫藍夜空底、紫色主色、半透明玻璃面;REQ-0037)
+   ============================================================ */
+:root {
+  /* 站台層:品牌色階(預設紫) */
+  --brand-50: #F6F2FF;  --brand-100: #EBE3FF; --brand-200: #D9C9FD; --brand-300: #B98CF8;
+  --brand-400: #A070F2; --brand-500: #8855E6; --brand-600: #6F3FD0; --brand-700: #5A31AD;
+  --brand-800: #47288A; --brand-900: #36206B;
+
+  /* 基礎層:帶紫的夜空灰階 */
+  --gray-0: #FFFFFF;   --gray-50: #F4F3FF;  --gray-100: #E9E8F7; --gray-200: #E3E1F5;
+  --gray-300: #D2D0EB; --gray-400: #8C8AB0; --gray-500: #55537A; --gray-600: #46446B;
+  --gray-700: #2F2D52; --gray-800: #24233F; --gray-900: #18182E; --gray-950: #0C0C1E;
+
+  /* 語意色(固定,不隨站台變) */
+  --success: #1FA971; --warning: #E0A021; --danger: #D94A4A;
+
+  /* 間距(4px 基準) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+
+  /* 圓角(大圓角):sm 6 / md 14 / lg 18 / xl 22 / pill 999 */
+  --radius-sm: 6px; --radius-md: 14px; --radius-lg: 18px; --radius-xl: 22px; --radius-pill: 999px;
+  /* 三層表面 = --bg-base(底)/ --bg-surface(浮層、下拉,不透明)/ --bg-raised(浮層內的次層、hover,不透明);頁面上的卡片用 --glass-*(半透明玻璃) */
+  --elev-1: 0 4px 16px rgba(2, 4, 14, .35);
+  --elev-2: 0 12px 32px rgba(2, 4, 14, .6);
+  --glow-brand: 0 0 0 2px var(--brand-300), 0 8px 20px rgba(185, 140, 248, .35); /* hover 與重點卡:紫色環 + 外暈 */
+
+  /* 玻璃:背景模糊量(只用在外殼與少數大面積卡片) */
+  --glass-blur: blur(18px);
+  /* 固定色(深淺色相同):圖上的文字、狀態色底上的深色字 */
+  --on-art-text: var(--gray-0); --on-art-shadow: rgba(0, 0, 0, .45);
+  --on-status-text: #070B1A;
+
+  /* 字體 */
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans Thai", "Be Vietnam Pro", sans-serif;
+  --fs-12: .75rem; --fs-14: .875rem; --fs-16: 1rem; --fs-18: 1.125rem;
+  --fs-20: 1.25rem; --fs-24: 1.5rem; --fs-32: 2rem;
+  --lh-body: 1.5; --lh-thai: 1.7;
+
+  /* 動效 */
+  --dur-fast: 120ms; --dur-base: 220ms; --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* 版面 */
+  --sidebar-w: 240px; --sidebar-w-collapsed: 72px; --topbar-h: 56px; --bottomnav-h: 60px;
+  /* H5 側導航抽屜(REQ-0026):上緣留給頂部列、下緣留給底部導航(含底部安全區) */
+  --drawer-inset-top: var(--topbar-h); --drawer-inset-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+  --z-bar: 20; --z-modal: 50; --z-toast: 60;
+}
+
+/* 語意對映:深色為預設 */
+:root, [data-theme="dark"] {
+  --bg-base: var(--gray-950);  --bg-surface: var(--gray-900); --bg-raised: var(--gray-800);
+  --border-default: var(--gray-700); --border-strong: var(--gray-600);
+  --text-primary: var(--gray-50); --text-secondary: var(--gray-200); --text-muted: var(--gray-300);
+  --text-link: var(--brand-200);
+  --text-success: var(--success);
+  --text-warning: var(--warning);
+  --glass-surface: rgba(255, 255, 255, .1); --glass-raised: rgba(255, 255, 255, .2);
+  --glass-border: rgba(255, 255, 255, .16); --glass-border-strong: rgba(255, 255, 255, .32);
+  --surface-glow: var(--glass-surface);
+  --aurora-1: rgba(124, 92, 246, .34); --aurora-2: rgba(45, 212, 191, .2); --aurora-3: rgba(56, 189, 248, .14);
+  --page-aurora: radial-gradient(70% 60% at 8% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(50% 55% at 100% 0%, var(--aurora-2), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, var(--aurora-3), transparent 70%);
+  --action-primary: var(--brand-300); --action-primary-hover: var(--brand-200);
+  --action-primary-text: #1A1035;
+  --action-primary-fill: linear-gradient(90deg, #B98CF8, #94DFEC);
+  --action-primary-fill-hover: linear-gradient(90deg, #CAAFF9, #9BEEF2);
+  --active-bg: rgba(255, 255, 255, .16); --active-text: var(--gray-50); --active-border: var(--brand-300);
+  --hot: #F9A8D4; --hot-text: #4A0D2B;
+  --shadow-action: 0 8px 22px rgba(185, 140, 248, .35); --shadow-action-hover: 0 10px 28px rgba(185, 140, 248, .6);
+  --fab-shadow: 0 8px 20px -8px rgba(0, 0, 0, .8);
+  --focus-ring: var(--brand-300);
+  --scrim: rgba(4, 7, 18, .72);
+  /* 八大入口色卡(REQ-0043):各類別深色漸層底、文字固定淺色;深淺主題同值 */
+  --cat-live-fill: linear-gradient(135deg, #8E2347, #3A1030);
+  --cat-sports-fill: linear-gradient(135deg, #1B7A52, #0B2F2A);
+  --cat-slots-fill: linear-gradient(135deg, #8F5A10, #3D2408);
+  --cat-fish-fill: linear-gradient(135deg, #0F6E8C, #0A2A45);
+  --cat-cards-fill: linear-gradient(135deg, #6A32B4, #2A1458);
+  --cat-esports-fill: linear-gradient(135deg, #2F51C8, #141E5C);
+  --cat-lottery-fill: linear-gradient(135deg, #A32C80, #45123F);
+  --cat-mini-fill: linear-gradient(135deg, #A64E1C, #48200C);
+  --cat-text: var(--gray-50);
+  --cat-border: rgba(255, 255, 255, .16);
+  --cat-img-shadow: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+}
+[data-theme="light"] {
+  --elev-1: 0 4px 16px rgba(18, 24, 49, .08); --elev-2: 0 12px 32px rgba(18, 24, 49, .16);
+  --glow-brand: 0 0 0 2px var(--brand-600), 0 8px 20px rgba(111, 63, 208, .25);
+  --bg-base: #F3F1FB;  --bg-surface: var(--gray-0); --bg-raised: var(--gray-100);
+  --border-default: var(--gray-200); --border-strong: var(--gray-300);
+  --text-primary: var(--gray-900); --text-secondary: var(--gray-600); --text-muted: var(--gray-500);
+  --text-link: var(--brand-700);
+  --text-success: #12724D;
+  --text-warning: #8A5A00;
+  --glass-surface: rgba(255, 255, 255, .72); --glass-raised: rgba(255, 255, 255, .9);
+  --glass-border: rgba(24, 24, 46, .12); --glass-border-strong: rgba(24, 24, 46, .24);
+  --surface-glow: var(--glass-surface);
+  --aurora-1: rgba(124, 92, 246, .16); --aurora-2: rgba(45, 212, 191, .12); --aurora-3: rgba(56, 189, 248, .12);
+  --page-aurora: radial-gradient(70% 60% at 8% 0%, var(--aurora-1), transparent 70%),
+    radial-gradient(50% 55% at 100% 0%, var(--aurora-2), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, var(--aurora-3), transparent 70%);
+  --action-primary: var(--brand-700); --action-primary-hover: var(--brand-800);
+  --action-primary-text: var(--gray-0);
+  --action-primary-fill: linear-gradient(90deg, #5A31AD, #0F766E);
+  --action-primary-fill-hover: linear-gradient(90deg, #47288A, #115E59);
+  --active-bg: rgba(90, 49, 173, .1); --active-text: var(--brand-800); --active-border: var(--brand-600);
+  --hot: #BE185D; --hot-text: var(--gray-0);
+  --shadow-action: 0 6px 16px rgba(90, 49, 173, .3); --shadow-action-hover: 0 10px 24px rgba(90, 49, 173, .45);
+  --fab-shadow: 0 8px 20px -8px rgba(18, 24, 49, .45);
+  --focus-ring: var(--brand-600);
+  --scrim: rgba(18, 24, 49, .45);
+  /* 八大入口色卡(REQ-0043):各類別深色漸層底、文字固定淺色;深淺主題同值 */
+  --cat-live-fill: linear-gradient(135deg, #8E2347, #3A1030);
+  --cat-sports-fill: linear-gradient(135deg, #1B7A52, #0B2F2A);
+  --cat-slots-fill: linear-gradient(135deg, #8F5A10, #3D2408);
+  --cat-fish-fill: linear-gradient(135deg, #0F6E8C, #0A2A45);
+  --cat-cards-fill: linear-gradient(135deg, #6A32B4, #2A1458);
+  --cat-esports-fill: linear-gradient(135deg, #2F51C8, #141E5C);
+  --cat-lottery-fill: linear-gradient(135deg, #A32C80, #45123F);
+  --cat-mini-fill: linear-gradient(135deg, #A64E1C, #48200C);
+  --cat-text: var(--gray-50);
+  --cat-border: rgba(255, 255, 255, .16);
+  --cat-img-shadow: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+}

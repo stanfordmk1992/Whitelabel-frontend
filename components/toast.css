@@ -1,0 +1,11 @@
+.ui-toast-box { position: fixed; z-index: var(--z-toast); left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: var(--space-2); justify-items: center; width: max-content; max-width: calc(100vw - 48px); pointer-events: none; }
+.ui-toast { padding: var(--space-3) var(--space-6); background: var(--bg-raised); color: var(--text-primary); text-align: center;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--elev-2);
+  animation: ui-toast-in var(--dur-base) var(--ease); }
+.ui-toast.is-out { opacity: 0; transition: opacity .2s; }
+@keyframes ui-toast-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+/* REQ-0029:可點的提示(帶 onClick 時是按鈕);沒有 onClick 的提示維持上面的樣式不變 */
+.ui-toast--action { pointer-events: auto; cursor: pointer; font: inherit; }
+.ui-toast--action:hover { border-color: var(--focus-ring); }
+.ui-toast--action:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

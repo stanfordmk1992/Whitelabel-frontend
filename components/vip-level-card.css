@@ -1,0 +1,18 @@
+.ui-vipcard { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.ui-vipcard.is-current { border-color: var(--action-primary); box-shadow: var(--glow-brand); }
+.ui-vipcard.is-locked { border-style: dashed; opacity: .8; }
+.ui-vipcard.is-locked .ui-vipcard__sec h3 { color: var(--text-secondary); }
+.ui-vipcard.is-locked .ui-vipbadge { opacity: .7; filter: grayscale(.5); }
+.ui-vipcard__head { display: flex; align-items: center; gap: var(--space-3); }
+.ui-vipcard__name { flex: 1; font-size: var(--fs-18); }
+.ui-vipcard__lock { gap: var(--space-1); }
+.ui-vipcard__sec { display: grid; gap: var(--space-2); }
+.ui-vipcard__sec h3 { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
+.ui-vipcard__rows { display: grid; gap: var(--space-1); }
+.ui-vipcard__row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-14); }
+.ui-vipcard__row dt { color: var(--text-secondary); }
+.ui-vipcard__row dd { margin: 0; text-align: right; color: var(--text-primary); font-weight: 600; }
+.ui-vipcard__perks, .ui-vipcard__diff { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-14); }
+.ui-vipcard__perks li { display: flex; align-items: center; gap: var(--space-2); }
+.ui-vipcard__perks .ui-icon { color: var(--text-link); flex: none; }
+.ui-vipcard__start { color: var(--text-secondary); font-size: var(--fs-14); }

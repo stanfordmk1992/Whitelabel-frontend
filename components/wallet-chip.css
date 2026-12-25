@@ -1,0 +1,14 @@
+.ui-wallet-group { position: relative; display: inline-flex; align-items: stretch; height: 32px; flex: none; }
+.ui-wallet { position: relative; background: var(--glass-surface); color: var(--text-primary); font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-3);
+  border: 1px solid var(--action-primary); border-right: 0; border-radius: var(--radius-pill) 0 0 var(--radius-pill); font-weight: 700; white-space: nowrap; transition: background var(--dur-fast); }
+.ui-wallet:hover { background: var(--glass-raised); }
+.ui-wallet .ui-icon { color: var(--text-link); }
+.ui-wallet__deposit { position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer; border: 1px solid var(--action-primary); border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--action-primary); color: var(--action-primary-text); transition: background var(--dur-fast); }
+.ui-wallet__deposit:hover { background: var(--action-primary-hover); }
+.ui-wallet:focus-visible, .ui-wallet__deposit:focus-visible { z-index: 1; }
+@media (max-width: 400px) { .ui-wallet > .ui-icon:first-child { display: none; } .ui-wallet { padding: 0 var(--space-2); } }
+/* 持有幣種下拉(REQ-0023):預設不顯示,只在寬 960 以上、群組展開(is-open)時顯示;緊貼錢包標籤下緣、靠右對齊;留內距讓列的聚焦外環不被捲動區裁掉 */
+.ui-wallet__menu { display: none; position: absolute; top: 100%; right: 0; z-index: var(--z-bar); box-sizing: border-box; min-width: 240px; max-height: 60vh; overflow-y: auto; padding: var(--space-1);
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+@media (min-width: 960px) { .ui-wallet-group.is-open > .ui-wallet__menu { display: block; } }

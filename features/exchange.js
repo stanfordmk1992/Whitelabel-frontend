@@ -1,0 +1,71 @@
+/* 功能:換匯與餘額引導。
+   guideFunds:進遊戲時當前幣種對應錢包餘額為 0 → 引導充值或換匯(不阻擋其他情況,只驗證該錢包餘額)。
+   openExchange:各幣種錢包之間換匯,匯率為固定值(正式版由外部 API 取得)。只換真實餘額,彩金不可換匯。
+   換匯視同存款:換入的錢包新增「換入額 × 1 倍」的出金流水要求;來源錢包的剩餘要求按剩餘餘額占比縮減。
+   例:100U 換出 80U → USDT 剩 20U、流水要求剩 20U;換入 90 XRP → XRP 流水要求 90 XRP。Demo 不模擬下注,只示範承接 */
+window.Features = window.Features || {};
+(function () {
+  const { h } = UI;
+  const rate = (code) => MOCK.currencies.find((c) => c.currency_code === code).usdt_rate;
+  const multiple = () => MOCK.tenant.market_profile.limit_policy.withdraw_turnover_multiple;
+  /* 一次換匯的結果:換入額、來源剩餘流水要求、目標新增流水要求(預覽與成交共用同一份算法) */
+  const quote = (from, to, n) => {
+    const w = UI.state.wallets[from], got = from === to || !n ? 0 : n * rate(from) / rate(to);
+    const left = w.cash > 0 ? w.cash - n : 0;
+    return { got, srcRequired: w.cash > 0 ? w.turnover_required * (left / w.cash) : 0, addRequired: got * multiple() };
+  };
+
+  Features.guideFunds = function ({ game }) {
+    const cur = UI.state.currency;
+    const lines = [`${cur} 錢包目前沒有餘額,無法進入《${game.name}》。`, '充值,或從其他幣種錢包換匯後即可開始。'];
+    let m;
+    m = UI.modal({
+      title: '錢包餘額為 0',
+      body: h('div', { class: 'wallet-body' }, lines.map((t) => h('p', null, t)),
+        h('div', { class: 'wallet-acts wallet-acts--two' },
+          UI.button({ label: '充值', onClick: () => { m.close(); location.hash = '#/wallet?tab=deposit'; } }),
+          UI.button({ label: '換匯', variant: 'secondary', onClick: () => { m.close(); Features.openExchange({ to: cur }); } }))),
+    });
+  };
+
+  /* 換匯入口:一律導向錢包二級頁的「換匯」分頁(單一介面,不再有彈層版) */
+  Features.openExchange = function ({ to } = {}) { location.hash = `#/wallet?tab=exchange${to ? '&to=' + to : ''}`; };
+
+  /* 換匯表單(錢包頁「換匯」分頁使用):onDone 於成交後呼叫 */
+  Features.exchangeForm = function ({ to, onDone } = {}) {
+    const codes = MOCK.currencies.map((c) => c.currency_code);
+    const withCash = codes.filter((c) => UI.state.wallets[c].cash > 0);
+    let from = withCash.find((c) => c !== (to || UI.state.currency)) || codes[0];
+    to = to || codes.find((c) => c !== from);
+    const opts = codes.map((c) => ({ value: c, label: c }));
+    const fromSel = UI.select({ label: '從(真實餘額)', value: from, options: opts, onChange: (v) => { from = v; paint(); } });
+    const toSel = UI.select({ label: '換成', value: to, options: opts, onChange: (v) => { to = v; paint(); } });
+    const amt = UI.input({ label: '換出數量', name: 'exchange_amount', placeholder: '輸入數量', autocomplete: 'off', onInput: () => paint() });
+    const preview = h('div', { class: 'exchange-preview', 'aria-live': 'polite' });
+    const calc = () => { const n = parseFloat(amt.field.value); return Number.isFinite(n) && n > 0 ? n : 0; };
+    function paint() {
+      const n = calc(), q = quote(from, to, Math.min(n, UI.state.wallets[from].cash));
+      preview.replaceChildren(
+        h('span', { class: 'ui-member__cap' }, `可換出 ${UI.money.format(UI.state.wallets[from].cash, from)}`),
+        h('strong', { class: 'num' }, `預估收到 ${UI.money.format(q.got, to)}`),
+        ...(n > 0 && from !== to ? [h('span', { class: 'ui-member__cap' }, `換出後 ${from} 剩餘流水要求 ${UI.money.format(q.srcRequired, from)};${to} 新增流水要求 ${UI.money.format(q.addRequired, to)}`)] : []));
+    }
+    function submit(e) {
+      e.preventDefault();
+      const n = calc(), w = UI.state.wallets[from];
+      if (from === to) { amt.setError('請選擇不同的幣種'); return; }
+      if (!n) { amt.setError('請輸入大於 0 的數量'); return; }
+      if (n > w.cash) { amt.setError('超過可換出的真實餘額'); return; }
+      amt.setError('');
+      const q = quote(from, to, n), t = UI.state.wallets[to];
+      w.cash -= n; w.turnover_required = q.srcRequired;
+      t.cash += q.got; t.turnover_required += q.addRequired;
+      Features.emitWalletChange(); UI.toast(`已換匯:${UI.money.format(n, from)} → ${to}`); if (onDone) onDone();
+    }
+    const form = h('form', { class: 'exchange-form', novalidate: true, onSubmit: submit }, fromSel, toSel, amt, preview,
+      h('p', { class: 'auth-note' }, '只能換出真實餘額,彩金不可換匯。換入的金額視同存款,換入的錢包需完成 1 倍流水才可出金;換出後剩餘的錢包只保留剩餘餘額對應的流水要求。'),
+      UI.button({ label: '確認換匯', type: 'submit', size: 'lg', full: true }));
+    paint();
+    return form;
+  };
+})();

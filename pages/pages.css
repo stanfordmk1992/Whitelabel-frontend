@@ -1,0 +1,153 @@
+/* 頁面層級版面(只做排版,不重新定義元件外觀) */
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+.grid-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--space-4) var(--space-4); }
+.grid-promos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
+.grid-promos > .lobby-empty { grid-column: 1 / -1; }
+.lobby-bar { display: grid; grid-template-columns: minmax(0, 240px); align-items: end; }
+.lobby-empty { padding: var(--space-12) 0; text-align: center; color: var(--text-muted); }
+.page-title { font-size: var(--fs-24); font-weight: 800; }
+.page-lead { color: var(--text-secondary); margin-top: var(--space-1); }
+
+/* 活動詳情 */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.detail__hero { aspect-ratio: 3 / 1; overflow: hidden; border-radius: var(--radius-xl); }
+.detail__head { display: grid; gap: var(--space-2); margin: var(--space-4) 0; justify-items: start; }
+.detail__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.detail__block { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--glass-border); }
+.detail__block h3 { font-size: var(--fs-16); font-weight: 700; }
+.detail__list { display: grid; gap: var(--space-2); color: var(--text-secondary); }
+.detail__list li { display: flex; gap: var(--space-2); }
+.detail__list li .ui-icon { flex: none; margin-top: 3px; color: var(--success); }
+.side-panel { position: sticky; top: var(--space-4); display: grid; gap: var(--space-3); padding: var(--space-4);
+  background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.side-panel dl { display: grid; gap: var(--space-2); }
+.side-panel dt { font-size: var(--fs-12); color: var(--text-muted); }
+.side-panel dd { margin: 0; }
+
+
+/* Token 盤點頁 */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); }
+.swatch { border: 1px solid var(--glass-border); background: var(--glass-surface); border-radius: var(--radius-md); overflow: hidden; }
+.swatch__chip { height: 48px; }
+.swatch__info { padding: var(--space-2); font-size: var(--fs-12); display: grid; }
+.swatch__info code { color: var(--text-muted); }
+.inv { width: 100%; border-collapse: collapse; }
+.inv th, .inv td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--glass-border); vertical-align: top; }
+.inv th { color: var(--text-muted); font-size: var(--fs-12); font-weight: 600; }
+.inv-demo { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-4); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-surface); }
+
+.auth-form { display: grid; gap: var(--space-3); }
+.auth-note { font-size: var(--fs-12); color: var(--text-muted); }
+.auth-code__title { font-size: var(--fs-16); font-weight: 700; }
+.auth-code__acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+/* 二次驗證視窗(REQ-0033):QR 碼示意圖置中、金鑰與複製鈕同一列;窄螢幕不溢出 */
+.auth-2fa__qr { display: grid; justify-items: center; gap: var(--space-1); margin: 0; }
+.auth-2fa__qr img { width: 168px; max-width: 100%; height: auto; aspect-ratio: 1; border: 1px solid var(--border-default); }
+.auth-2fa__key { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; }
+.auth-2fa__secret { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-14); color: var(--text-primary); }
+
+@media (max-width: 959px) {
+    .grid-games { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); }
+  .grid-promos { grid-template-columns: minmax(0, 1fr); }
+  .lobby-bar { grid-template-columns: minmax(0, 1fr); }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .side-panel { position: static; }
+  .page { gap: var(--space-6); }
+}
+.auth-body { display: grid; gap: var(--space-4); }
+
+/* 遊戲二級頁標題列(REQ-0019):左邊標題、右邊搜尋圖示;搜尋頁結果區 */
+.lobby-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.search-results { display: grid; gap: var(--space-4); }
+
+.page--narrow { max-width: 720px; width: 100%; margin: 0 auto; }
+.li-group { border-top: 1px solid var(--glass-border); }
+.cta-row { display: flex; margin-top: var(--space-3); }
+.grid-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.side-title { margin: var(--space-4) var(--space-2) var(--space-1); font-size: var(--fs-12); color: var(--text-muted); }
+.ui-modal__body > div > .side-title:first-child { margin-top: 0; }
+@media (max-width: 959px) { .grid-info { grid-template-columns: minmax(0, 1fr); } }
+
+.page--wide { max-width: 880px; width: 100%; margin: 0 auto; }
+.game-badges { display: flex; gap: var(--space-2); }
+.game-main { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--space-4) var(--space-6); align-items: start; }
+.game-main__art { grid-row: 1 / span 2; aspect-ratio: 845 / 1184; overflow: hidden; background: var(--bg-raised); border-radius: var(--radius-lg); }
+.game-main__art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.game-main__head { display: grid; gap: var(--space-3); min-width: 0; justify-items: start; }
+.game-main__head .page-title { overflow-wrap: anywhere; }
+.game-main__head .page-lead { margin-top: 0; overflow-wrap: anywhere; }
+.game-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); width: 100%; }
+.game-desc { color: var(--text-secondary); max-width: 62ch; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+
+/* 錢包抽屜 */
+.wallet-body { display: grid; gap: var(--space-4); }
+.wallet-sum { display: grid; gap: var(--space-1); }
+.wallet-sum strong { font-size: var(--fs-32); line-height: 1.2; }
+.wallet-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.wallet-body .cur-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* PC 錢包彈窗(內容區寬 446px):幣種卡片一列兩張 */
+.exchange-form { display: grid; gap: var(--space-3); }
+.exchange-preview { display: grid; gap: var(--space-1); padding: var(--space-3); background: var(--glass-raised); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.exchange-preview strong { font-size: var(--fs-18); }
+.wallet-acts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* VIP 俱樂部:會員摘要卡、規則說明(只做排版,元件外觀沿用共用元件;等級卡見 vip-level-card.css) */
+.vip-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.vip-sum { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.vip-sum__head { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); }
+.vip-sum__who { display: grid; }
+.vip-sum__name { font-size: var(--fs-20); color: var(--text-primary); }
+.vip-sum__keep { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); color: var(--text-secondary); font-size: var(--fs-14); }
+.vip-sum__settle strong { color: var(--text-primary); }
+.vip-sum__note { color: var(--text-secondary); font-size: var(--fs-14); }
+.vip-sum__src { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--border-strong); }
+.vip-sum__src dt { font-size: var(--fs-12); color: var(--text-muted); }
+.vip-sum__src dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+.vip-rewards { display: grid; gap: var(--space-3); }
+.vip-rules { display: grid; gap: var(--space-3); }
+.vip-rules__list { display: grid; gap: var(--space-2); padding-left: var(--space-4); list-style: disc; color: var(--text-secondary); font-size: var(--fs-14); }
+@media (max-width: 959px) { .vip-sum__src { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 供應商頁(REQ-0005、REQ-0020):只管格線 — H5 一列 2 張、PC 一列 5 張,卡片等寬、不足一列靠左;卡片外觀在 components/provider-card.css */
+.grid-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.grid-providers > .lobby-empty { grid-column: 1 / -1; }
+/* H5 側導航(左側抽屜)內容區:清單 */
+.side-drawer { display: grid; gap: var(--space-3); align-content: start; }
+@media (min-width: 960px) { .grid-providers { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* ── 影院放映:片單軌道、分類捷徑、錢包頁、邀請頁 ── */
+/* PC:遊戲圖一行固定 7 張(大廳網格與首頁片單一致),手機維持原排法 */
+@media (min-width: 960px) {
+  .grid-games { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+.wallet-card, .invite-card { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.wallet-pane { display: grid; }
+.quick-amounts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.invite-code { font-size: var(--fs-32); letter-spacing: .18em; font-weight: 800; }
+.invite-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.invite-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.topbar__actions .ui-btn--deposit { flex: none; }
+
+/* 錢包幣種卡片的格線(卡片本身見 components/currency-card.css) */
+.cur-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+
+/* 首頁(REQ-0006):大類入口 8 格只在 H5 顯示(≥960 隱藏);選擇器限定在首頁,不影響 PC 側導航的大類入口 */
+@media (min-width: 960px) { .page--home > .ui-catgrid { display: none; } }
+
+/* 品牌簡介與文件頁(REQ-0007):窄版頁面;四個數字 PC 一列四格、H5 兩列兩格 */
+.about-head, .doc-head { display: grid; gap: var(--space-2); }
+.about-intro { color: var(--text-secondary); }
+.about-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.doc-note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--glass-raised); color: var(--text-secondary); font-size: var(--fs-14); }
+.doc-body { display: grid; gap: var(--space-6); }
+.doc-sec { display: grid; gap: var(--space-2); color: var(--text-secondary); overflow-wrap: anywhere; }
+.doc-sec__title { font-size: var(--fs-18); font-weight: 700; color: var(--text-primary); }
+@media (max-width: 959px) { .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 959px) {
+  .game-main { grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--space-3) var(--space-4); }
+  .game-main__art { grid-row: auto; }
+  .game-main__head { gap: var(--space-2); }
+  .game-main__head .page-title { font-size: var(--fs-20); }
+  .game-actions { grid-column: 1 / -1; }
+}

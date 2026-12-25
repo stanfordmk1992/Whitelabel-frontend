@@ -1,0 +1,39 @@
+/* 元件:Modal — 全站唯一彈層,以抽屜呈現(手機:自底部滑出;桌面:置中彈窗)。side: 'left' 為 H5 側導航專用的「從左側滑出」呈現(寬為畫面 86%、最多 320、高度填滿),只給選單用;
+   side: 'top' 為獎勵抽屜專用的「從畫面最上緣往下展開、蓋住頂部列」呈現(遮罩全畫面;對話框不捲動,body 捲動、底部區固定,做法比照 left)。
+   side: 'center'(REQ-0029)為滑動驗證專用:所有寬度都置中(寬度上限 480、四邊圓角、左右留白),不從底部滑出。
+   head: false 不建立標題列與關閉鈕(對話框的輔助名稱仍取自 title);預設 true。回傳物件另有 setActions(nodes) 換掉底部區內容(建立時有傳 actions 才有底部區)。
+   pc(REQ-0022;'right' 只影響視窗寬 960 以上、手機照 side 或預設):'right' 為右側抽屜(通知中心,寬 400、高度填滿,不搭配 side);'center' 搭配 side: 'top' 為獎勵彈窗(REQ-0031:所有寬度都有標題列與右上動作、
+   沒有底部區;手機維持頂部下展、不顯示關閉鈕,桌面置中並顯示關閉鈕)。headActions(節點陣列)放在標題列右側、關閉鈕之前;setHeadActions(nodes) 換掉它們(關閉鈕留著;建立時沒傳 headActions 就不做事)。
+   其餘呼叫處不傳 side、head、pc、headActions,外觀與行為不變。
+   Esc 或點遮罩關閉;關閉前先 blur,避免手機軟鍵盤殘留造成版面偏移;開啟時鎖定背景捲動 */
+(function () {
+  UI.modal = function ({ title, body, actions = [], onClose, side, head = true, pc, headActions } = {}) {
+    const prev = document.activeElement;
+    const closeBtn = head ? UI.button({ icon: 'close', variant: 'ghost', size: 'sm', ariaLabel: '關閉', onClick: close }) : null;
+    const headActs = [].concat(headActions || []).filter((n) => n);
+    const dialog = UI.h('div', { class: 'ui-modal__dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' },
+      head ? UI.h('div', { class: 'ui-modal__head' }, UI.h('h2', { class: 'ui-modal__title' }, title),
+        headActs.length ? UI.h('div', { class: 'ui-modal__head-acts' }, headActs, closeBtn) : closeBtn) : null,
+      UI.h('div', { class: 'ui-modal__body' }, body),
+      actions.length ? UI.h('div', { class: 'ui-modal__foot' }, actions) : null);
+    const overlay = UI.h('div', { class: `ui-modal${side === 'left' ? ' ui-modal--left' : side === 'top' ? ' ui-modal--top' : side === 'center' ? ' ui-modal--center' : ''}${pc === 'right' || pc === 'center' ? ` ui-modal--pc-${pc}` : ''}`, onClick: (e) => { if (e.target === overlay) close(); } }, dialog);
+    let closed = false;
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    function close() {
+      if (closed) return; closed = true;
+      document.removeEventListener('keydown', onKey);
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      overlay.remove(); document.body.style.overflow = '';
+      if (prev && prev.isConnected && prev.focus && prev.tagName !== 'INPUT') prev.focus();
+      if (onClose) onClose();
+    }
+    document.addEventListener('keydown', onKey);
+    document.body.append(overlay); document.body.style.overflow = 'hidden';
+    const first = side === 'left' || side === 'top' ? dialog : dialog.querySelector('input, select, [role=tab][tabindex="0"], button:not(.ui-btn--ghost)') || dialog;
+    first.focus();
+    return { close, el: overlay,
+      setBody(n) { dialog.querySelector('.ui-modal__body').replaceChildren(n); },
+      setActions(nodes) { const foot = dialog.querySelector('.ui-modal__foot'); if (foot) foot.replaceChildren(...[].concat(nodes || []).filter((n) => n)); },
+      setHeadActions(nodes) { const acts = dialog.querySelector('.ui-modal__head-acts'); if (acts) acts.replaceChildren(...[].concat(nodes || []).filter((n) => n), closeBtn); } };
+  };
+})();

@@ -1,0 +1,94 @@
+/* 基礎重置與整體版面骨架。
+   版面原則:整個外殼固定為視窗高度(100dvh),只有 .scroller 內部捲動;底部導航在版面流內,不使用 position: fixed,
+   因此不受手機瀏覽器網址列、軟鍵盤或預覽框架高度影響,全頁面常駐。 */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html, body { height: 100%; }
+html { color-scheme: dark light; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+/* 手機輸入欄字級須 ≥16px,否則 iOS 聚焦時會自動放大畫面 */
+@media (max-width: 959px) { input, select, textarea { font-size: 16px !important; } }
+body {
+  font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh-body);
+  background: var(--page-aurora), var(--bg-base); background-attachment: fixed; color: var(--text-primary); overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+:lang(th) { line-height: var(--lh-thai); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); grid-template-rows: var(--topbar-h) minmax(0, 1fr); height: 100vh; height: 100dvh;
+  transition: grid-template-columns var(--dur-base) var(--ease); }
+.app { position: relative; }
+.app[data-collapsed="true"] { grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr); }
+
+/* 左側欄(桌面;REQ-0026:在頂部列之下,第二列,最上面直接是大類入口):底部兩顆按鈕固定,中段 .side-scroll 自己捲動。收合(首頁展開、其他頁收合,由 app.js 依頁面決定;REQ-0025)只改欄寬,側導航仍佔版面;收合的頁面滑過或鍵盤聚焦時浮出(.app[data-peek],見下方 960 以上的規則) */
+.sidebar { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3);
+  background: var(--glass-surface); border-right: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.side-scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: var(--space-3); }
+.side-nav { display: grid; gap: 2px; }
+.side-divider { flex: none; width: 100%; height: 0; margin: var(--space-1) 0; border: 0; border-top: 1px solid var(--glass-border); }
+.side-foot { flex: none; padding-top: var(--space-2); border-top: 1px solid var(--glass-border); }
+.sidebar { grid-column: 1; grid-row: 2; }
+.main { grid-column: 2; grid-row: 2; }
+/* 頂部列(REQ-0026):960 以上是第一列、橫跨所有欄(手機區塊是直向 flex,不受影響) */
+@media (min-width: 960px) { .topbar { grid-column: 1 / -1; grid-row: 1; } }
+/* 收合:清單只留圖示(文字在 title 提示) */
+.app[data-collapsed="true"] .sidebar .ui-nav__label { display: none; }
+.app[data-collapsed="true"] .sidebar .ui-nav--row { justify-content: center; padding: 0; }
+
+/* 浮出(REQ-0025 R-04):收合的頁面滑過或鍵盤聚焦時,app.js 把 data-collapsed 改成 false、data-peek 改成 true,各組件既有的收合規則因此自然不套用;
+   版面欄寬仍留收合寬度(內容區不位移),側導航自己畫成展開寬度、蓋在內容區之上。只有桌面(960 以上),瞬間切換沒有過場 */
+@media (min-width: 960px) {
+  .app[data-peek="true"] { grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr); }
+  .app[data-peek="true"] .sidebar { width: var(--sidebar-w); position: relative; z-index: var(--z-bar); box-shadow: var(--elev-2); }
+  /* REQ-0037 UI-10:浮出面板蓋在內容之上,半透明玻璃會透出背後彩色內容、文字對比不足,改不透明底(既有規則逐字不動,故另寫一條) */
+  .app[data-peek="true"] .sidebar { background: var(--bg-surface); }
+}
+
+/* 主欄:頂部列 + 內部捲動區 */
+.main { position: relative; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; }
+.topbar { flex: none; display: flex; align-items: center; gap: var(--space-3); height: var(--topbar-h); padding: 0 var(--space-4);
+  position: relative; z-index: var(--z-bar); /* 玻璃面會建立堆疊環境:層級要高於內容區,錢包下拉才不會被內容蓋住 */
+  background: var(--glass-surface); border-bottom: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.topbar__spacer { flex: 1; }
+.topbar .topbar__search { display: none; width: min(360px, 36vw); }
+.topbar__search .ui-input__box { height: 38px; border-radius: var(--radius-pill); background: var(--glass-surface); border-color: var(--glass-border); }
+.topbar__search .ui-input__box:focus-within { border-color: var(--focus-ring); }
+@media (min-width: 960px) { .topbar .topbar__search { display: grid; margin-left: calc(var(--space-6) - var(--space-3)); } } /* REQ-0034:gap(space-3)+此邊距=space-6,對齊 .view 左留白 */
+.topbar__actions { display: flex; align-items: center; gap: var(--space-2); }
+/* 個人中心圖示(REQ-0010 FP-05):只有桌面(≥960)顯示,手機不佔位;目前頁(#/me、#/wallet)有底色與品牌色圖示,深淺色皆可辨識 */
+.topbar .topbar__me { display: none; }
+@media (min-width: 960px) { .topbar .topbar__me { display: inline-flex; } }
+.topbar .topbar__me.is-active { background: var(--active-bg); border-color: var(--active-border); color: var(--active-text); }
+.scroller { container-type: inline-size; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+.view { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: var(--space-6); outline: none; }
+
+/* 底部導航(手機):選單 / 娛樂城 / 體育 / 活動 / 個人中心;首頁一律點 Logo 返回 */
+.bottomnav { display: none; }
+@media (max-width: 959px) {
+  .app, .app[data-collapsed="true"] { display: flex; flex-direction: column; }
+  .sidebar { display: none; }
+  .main { flex: 1; height: auto; }
+  .topbar { padding: 0 var(--space-3); gap: var(--space-2); }
+  .bottomnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex: none; height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--glass-surface); border-top: 1px solid var(--glass-border);
+    backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+  .view { padding: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* 前台一律隱藏捲動條(使用者決議):內容仍可捲動、觸控與滾輪不受影響 */
+html, body, * { scrollbar-width: none !important; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0; height: 0; }
+
+/* 瀏覽器不支援背景模糊(REQ-0036 FP-11):外殼退回不透明底,浮出的側導航才不會和後面的內容疊字 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .sidebar, .bottomnav { background: var(--bg-surface); }
+}

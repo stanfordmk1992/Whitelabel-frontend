@@ -1,0 +1,12 @@
+.ui-nav { display: flex; align-items: center; background: transparent; border: 0; color: var(--text-muted); cursor: pointer; font-weight: 600; }
+.ui-nav--row { position: relative; gap: var(--space-3); height: 40px; padding: 0 var(--space-3); border-radius: var(--radius-md); }
+.ui-nav--row:hover { background: var(--glass-raised); color: var(--text-primary); }
+/* 目前:亮玻璃底 + 左緣 3px 紫色圓頭直條(偽元素、絕對定位,不佔版面;REQ-0037 UI-03) */
+.ui-nav--row.is-active { background: var(--active-bg); color: var(--active-text); }
+.ui-nav--row.is-active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: var(--radius-pill); background: var(--active-border); }
+.ui-nav--row.is-active .ui-icon { color: var(--text-link); }
+.ui-nav--stack { flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; }
+.ui-nav--stack.is-active { color: var(--text-link); } /* 手機底部導航直排項:深色的 --active-text 是白色,和其他項分不出來,改用連結色 */
+
+/* H5 側導航(左側抽屜)的清單項高度至少 44 */
+.ui-modal--left .ui-nav--row { height: 44px; }

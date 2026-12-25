@@ -1,0 +1,6 @@
+.ui-logo { display: flex; align-items: center; gap: var(--space-3); font-weight: 700; white-space: nowrap; }
+.ui-logo svg { flex: none; }
+.ui-logo--top { gap: var(--space-2); }
+/* REQ-0026:桌面的 Logo 區與展開的側導航同寬(右緣對齊 --sidebar-w;扣掉頂部列左側留白),側導航收合或浮出都不影響 */
+@media (min-width: 960px) { .ui-logo--top { flex: none; width: calc(var(--sidebar-w) - var(--space-4)); } }
+@media (max-width: 479px) { .ui-logo--top .ui-logo__name { display: none; } }

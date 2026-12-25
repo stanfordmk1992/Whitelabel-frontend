@@ -1,0 +1,14 @@
+/* 輪播:圖片鋪滿,手機滿版貼齊兩側、PC 與 H5 同一比例 3:1(H5 約為視窗高 15%),同一張圖 cover 置中裁切 */
+.ui-banner { position: relative; overflow: hidden; background: var(--gray-900); border-radius: 0; touch-action: pan-y; user-select: none; cursor: grab; margin: calc(var(--space-6) * -1) calc(50% - 50cqw) 0; } /* PC:突破 .view 的 1280 上限與內距,左右鋪滿整個內容區(捲動區寬度) */
+.ui-banner:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.ui-banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14%; z-index: 2; pointer-events: none;
+  background: linear-gradient(0deg, var(--bg-base), transparent); opacity: .5; }
+.ui-banner__track { display: flex; transition: transform .5s var(--ease); }
+.ui-banner__slide { position: relative; display: block; flex: none; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; }
+.ui-banner__slide .ui-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ui-banner__dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: var(--space-3); display: flex; justify-content: center; gap: var(--space-1); }
+.ui-banner__dot { width: 12px; height: 3px; padding: 0; border: 0; background: rgba(255, 255, 255, .35); cursor: pointer; }
+.ui-banner__dot.is-active { background: var(--gray-0); }
+@media (max-width: 959px) {
+  .ui-banner { margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0; }
+}

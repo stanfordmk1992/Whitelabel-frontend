@@ -1,0 +1,4 @@
+.ui-stat { display: grid; gap: 2px; padding: var(--space-3) var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-top: 2px solid var(--action-primary); border-radius: var(--radius-md); }
+.ui-stat__label { font-size: var(--fs-12); color: var(--text-muted); }
+.ui-stat__value { font-size: var(--fs-24); line-height: 1.2; }
+.ui-stat__hint { font-size: var(--fs-12); color: var(--text-secondary); }

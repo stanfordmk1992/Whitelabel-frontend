@@ -1,0 +1,6 @@
+.ui-check { display: flex; align-items: flex-start; gap: var(--space-2); cursor: pointer; color: var(--text-secondary); font-size: var(--fs-12); }
+.ui-check__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ui-check__box { flex: none; width: 18px; height: 18px; display: grid; place-items: center; margin-top: 1px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); color: transparent; background: var(--bg-base); }
+.ui-check__input:checked + .ui-check__box { background: var(--action-primary); border-color: var(--action-primary); color: var(--action-primary-text); }
+.ui-check__input:focus-visible + .ui-check__box { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

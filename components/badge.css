@@ -1,0 +1,5 @@
+.ui-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--space-2); font-size: var(--fs-12); font-weight: 600;
+  border-radius: var(--radius-pill); border: 1px solid var(--border-strong); color: var(--text-secondary); background: var(--bg-raised); }
+.ui-badge--brand { background: var(--action-primary); border-color: var(--action-primary); color: var(--action-primary-text); }
+.ui-badge--hot { background: var(--hot); border-color: var(--hot); color: var(--hot-text); }
+.ui-badge--new { background: var(--success); border-color: var(--success); color: var(--on-status-text); }

@@ -1,0 +1,37 @@
+/* 大類入口 8 格(REQ-0010 R-02,233 排列):6 欄,第一列 2 格各跨 3 欄、其餘每格跨 2 欄(第二、三列各 3 格);滑過、鍵盤聚焦(全站 :focus-visible)、目前頁各有樣式
+   REQ-0043:每格用自己類別的深色漸層底(--cat-<代碼>-fill,以 data-nav 選格),文字固定淺色;3D 立體圖放大貼右下。
+   寬 959 以下 8 格、PC 第一列兩格:字在左上、圖絕對定位在右下;PC 其餘六格:圖在上、文字在下(RK-01 文字不換行) */
+.ui-catgrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-1); }
+.ui-catgrid > .ui-catcell { grid-column: span 2; }
+.ui-catgrid > .ui-catcell:nth-child(-n+2) { grid-column: span 3; }
+.ui-catcell { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 76px; padding: 0 0 6px;
+  border: 1px solid var(--cat-border); box-shadow: inset 0 1px 0 var(--cat-border); border-radius: var(--radius-md); color: var(--cat-text); font-size: var(--fs-12); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ui-catcell[data-nav="grid-live"] { background: var(--cat-live-fill); }
+.ui-catcell[data-nav="grid-sports"] { background: var(--cat-sports-fill); }
+.ui-catcell[data-nav="grid-slots"] { background: var(--cat-slots-fill); }
+.ui-catcell[data-nav="grid-fish"] { background: var(--cat-fish-fill); }
+.ui-catcell[data-nav="grid-cards"] { background: var(--cat-cards-fill); }
+.ui-catcell[data-nav="grid-esports"] { background: var(--cat-esports-fill); }
+.ui-catcell[data-nav="grid-lottery"] { background: var(--cat-lottery-fill); }
+.ui-catcell[data-nav="grid-mini"] { background: var(--cat-mini-fill); }
+.ui-catgrid > .ui-catcell:nth-child(-n+2) { flex-direction: row; align-items: flex-start; justify-content: flex-start; min-height: 66px; padding: 10px 0 0 10px; font-size: var(--fs-14); }
+.ui-catcell__img { flex: none; width: 44px; height: 44px; margin-top: 4px; object-fit: contain; filter: var(--cat-img-shadow); transition: transform var(--dur-fast) var(--ease); }
+.ui-catgrid > .ui-catcell:nth-child(-n+2) .ui-catcell__img { position: absolute; right: -6px; bottom: -8px; width: 56px; height: 56px; margin: 0; }
+.ui-catcell:hover { filter: brightness(1.1); }
+.ui-catcell:hover .ui-catcell__img { transform: scale(1.06); }
+.ui-catcell.is-active { border-color: var(--active-border); box-shadow: 0 0 0 1px var(--active-border); }
+@media (max-width: 959px) {
+  .ui-catcell { flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 0; min-height: 64px; padding: 10px 0 0 12px; font-size: var(--fs-14); }
+  .ui-catgrid > .ui-catcell:nth-child(-n+2) { min-height: 76px; padding: 12px 0 0 14px; font-size: var(--fs-16); }
+  .ui-catcell__img { position: absolute; right: -6px; bottom: -8px; width: 54px; height: 54px; margin: 0; }
+  .ui-catgrid > .ui-catcell:nth-child(-n+2) .ui-catcell__img { right: -4px; bottom: -10px; width: 72px; height: 72px; }
+}
+@media (max-width: 359px) {
+  .ui-catgrid > .ui-catcell:nth-child(n+3) .ui-catcell__img { width: 44px; height: 44px; }
+}
+/* PC 側導航收合:單欄 8 格、只有 28px 圖示置中(不絕對定位),每格不跨欄、高 40;色卡底保留(圖示規則特異性高於前兩格的絕對定位規則) */
+.app[data-collapsed="true"] .sidebar .ui-catgrid { grid-template-columns: minmax(0, 1fr); }
+.app[data-collapsed="true"] .sidebar .ui-catgrid > .ui-catcell { grid-column: auto; }
+.app[data-collapsed="true"] .sidebar .ui-catcell { align-items: center; justify-content: center; min-height: 40px; padding: 0; }
+.app[data-collapsed="true"] .sidebar .ui-catgrid > .ui-catcell .ui-catcell__img { position: static; width: 28px; height: 28px; margin: 0; }
+.app[data-collapsed="true"] .sidebar .ui-catcell__label { display: none; }

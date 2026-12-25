@@ -1,0 +1,16 @@
+.ui-tabs { display: flex; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--glass-border); }
+.ui-tabs::-webkit-scrollbar { display: none; }
+.ui-tabs__tab { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; height: 40px; padding: 0 var(--space-4);
+  background: transparent; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--text-muted); cursor: pointer; font-weight: 600;
+  transition: color var(--dur-fast), border-color var(--dur-fast); }
+.ui-tabs__tab:hover { color: var(--text-primary); }
+.ui-tabs__tab.is-active { color: var(--text-primary); border-bottom-color: var(--action-primary); }
+/* 膠囊變體:無底線,未選為玻璃底,選取為亮玻璃底加紫邊(同入口格的已選)(大廳、首頁、活動中心的分類列) */
+.ui-tabs--pill { gap: var(--space-2); border-bottom: 0; padding: 2px 0; }
+.ui-tabs--pill .ui-tabs__tab { height: 36px; padding: 0 var(--space-4); margin: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-pill); background: var(--glass-surface); color: var(--text-secondary); font-size: var(--fs-14); }
+.ui-tabs--pill .ui-tabs__tab:hover { border-color: var(--glass-border-strong); color: var(--text-primary); }
+.ui-tabs--pill .ui-tabs__tab.is-active { background: var(--active-bg); border-color: var(--active-border); color: var(--active-text); }
+/* 等寬填滿:每個頁籤平分整列、文字置中(可與 line、pill 並用) */
+.ui-tabs--fill .ui-tabs__tab { flex: 1; justify-content: center; }
+/* 頁籤紅點:行內跟在文字後面(不用絕對定位,避免被 overflow-x 裁掉) */
+.ui-tabs__tab.has-dot::after { content: ""; display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }

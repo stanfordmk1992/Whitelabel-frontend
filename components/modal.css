@@ -1,0 +1,66 @@
+/* 彈層(單一元件、兩套呈現):H5 為底部抽屜(自底部滑出),Web 為置中彈窗 */
+.ui-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+.ui-modal__dialog { display: flex; flex-direction: column; width: 100%; max-height: 85vh; max-height: 85dvh; overflow: auto; background: var(--bg-surface);
+  border: 1px solid var(--border-strong); border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; outline: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px); animation: ui-sheet-up var(--dur-base) var(--ease); }
+.ui-modal__head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-default); position: sticky; top: 0; background: var(--bg-surface); z-index: 1; }
+.ui-modal__title { font-size: var(--fs-16); font-weight: 700; }
+.ui-modal__body { padding: var(--space-4); display: grid; gap: var(--space-4); align-content: start; }
+.ui-modal__foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-default); }
+@media (min-width: 960px) {
+  .ui-modal { align-items: center; }
+  .ui-modal__dialog { width: 480px; max-height: 80vh; border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding-bottom: 0; animation: ui-pop var(--dur-base) var(--ease); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
+}
+@keyframes ui-sheet-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes ui-pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 左側抽屜呈現(H5 側導航):標題列與底部區固定,body 自己捲動;放在桌面規則之後,桌面寬度同樣呈現為左側抽屜 */
+.ui-modal.ui-modal--left { align-items: stretch; justify-content: flex-start; }
+.ui-modal--left .ui-modal__dialog { width: min(86vw, 320px); max-height: none; height: 100%; overflow: hidden; border: 0; border-right: 1px solid var(--border-strong);
+  border-radius: 0; box-shadow: var(--elev-2); animation: ui-slide-left var(--dur-base) var(--ease); }
+.ui-modal--left .ui-modal__head { position: static; flex: none; }
+.ui-modal--left .ui-modal__body { flex: 1; min-height: 0; overflow-y: auto; }
+.ui-modal--left .ui-modal__foot { flex: none; display: block; padding: var(--space-3) var(--space-4); padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+@keyframes ui-slide-left { from { transform: translateX(-100%); } to { transform: none; } }
+/* 頂部下展呈現(獎勵抽屜,REQ-0004、REQ-0017):從畫面最上緣往下展開、蓋住頂部列,遮罩是全畫面(沿用 .ui-modal 的底色);
+   對話框本身不捲動,body 自己捲動、底部區固定(做法比照 left);高度上限畫面的 80%。所有規則都限定在 .ui-modal--top 之下,放在桌面規則之後 */
+.ui-modal.ui-modal--top { align-items: flex-start; justify-content: center; }
+.ui-modal--top .ui-modal__dialog { width: 100%; max-height: 80vh; max-height: 80dvh; overflow: hidden;
+  border: 1px solid var(--border-strong); border-width: 0 0 1px; border-radius: 0 0 var(--radius-xl) var(--radius-xl); padding-bottom: 0; box-shadow: var(--elev-2);
+  animation: ui-slide-down var(--dur-base) var(--ease); }
+.ui-modal--top .ui-modal__head { position: static; flex: none; }
+.ui-modal--top .ui-modal__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ui-modal--top .ui-modal__foot { flex: none; display: block; }
+@media (min-width: 960px) {
+  .ui-modal.ui-modal--top { justify-content: flex-end; padding-right: var(--space-4); }
+  .ui-modal--top .ui-modal__dialog { width: 480px; border-width: 0 1px 1px; }
+}
+@keyframes ui-slide-down { from { transform: translateY(-16px); opacity: .6; } to { transform: none; opacity: 1; } }
+/* REQ-0022:桌面專用呈現(pc 參數)。以下全部放在檔案最後、不改上面任何一條;斷點只用 min-width: 960px 一種(不寫 max-width,避免兩個斷點之間有縫隙)。
+   標題列右側的動作容器(headActions):標題在左,動作與關閉鈕橫排在右;沒傳 headActions 就沒有這個節點 */
+.ui-modal__head-acts { display: flex; align-items: center; gap: var(--space-2); }
+/* 右側抽屜(通知中心):貼齊右緣、寬 400、高度填滿,標題列固定、內容區自己捲動(做法比照 left);手機沒有新規則,維持預設的底部滑出 */
+@media (min-width: 960px) {
+  .ui-modal.ui-modal--pc-right { align-items: stretch; justify-content: flex-end; }
+  .ui-modal--pc-right .ui-modal__dialog { width: 400px; max-height: none; height: 100%; overflow: hidden; border: 0; border-left: 1px solid var(--border-strong);
+    border-radius: 0; box-shadow: var(--elev-2); animation: ui-slide-right var(--dur-base) var(--ease); }
+  .ui-modal--pc-right .ui-modal__head { position: static; flex: none; }
+  .ui-modal--pc-right .ui-modal__body { flex: 1; min-height: 0; overflow-y: auto; }
+  .ui-modal--pc-right .ui-modal__foot { flex: none; }
+}
+@keyframes ui-slide-right { from { transform: translateX(100%); } to { transform: none; } }
+/* 置中彈窗(獎勵,搭配 side: 'top',REQ-0031):所有寬度都有標題列(標題在左、動作在右);手機維持頂部下展、不顯示關閉鈕(點外面或按 Esc 關閉),桌面顯示關閉鈕、對話框置中。
+   蓋過 .ui-modal--top 既有規則的選擇器都是「遮罩加兩個類別」,不靠先後順序取勝 */
+.ui-modal--pc-center .ui-modal__head-acts [aria-label="關閉"] { display: none; }
+@media (min-width: 960px) {
+  .ui-modal.ui-modal--pc-center .ui-modal__head-acts [aria-label="關閉"] { display: inline-flex; }
+  .ui-modal.ui-modal--top.ui-modal--pc-center { align-items: center; justify-content: center; padding-right: 0; }
+  .ui-modal.ui-modal--pc-center .ui-modal__dialog { border-width: 1px; border-radius: var(--radius-xl); animation: ui-pop var(--dur-base) var(--ease); }
+}
+/* REQ-0026:H5 側導航(left)落在頂部列與底部導航之間。遮罩仍是全畫面(蓋住兩者),只有抽屜本體上下留白;960 以上沒有底部導航,下留白歸零 */
+.ui-modal.ui-modal--left { padding-top: var(--drawer-inset-top); padding-bottom: var(--drawer-inset-bottom); }
+@media (min-width: 960px) {
+  .ui-modal.ui-modal--left { padding-bottom: 0; }
+}
+/* REQ-0029:置中呈現(side: 'center',滑動驗證用):所有寬度都置中、不從底部滑出;寬度上限 480、四邊圓角、左右留白。不使用斷點,放在檔案最後、不改上面任何一條 */
+.ui-modal.ui-modal--center { align-items: center; padding: 0 var(--space-4); }
+.ui-modal--center .ui-modal__dialog { width: min(100%, 480px); border-width: 1px; border-radius: var(--radius-xl); padding-bottom: 0; animation: ui-pop var(--dur-base) var(--ease); }

@@ -1,0 +1,15 @@
+/* 元件:PromoCard — 全站唯一活動卡。上面是活動圖(image_url,3:1,和輪播、落地頁頂圖同一張,圖上不疊字),下面是文字區:第一行標題、第二行「分類 · 起日 ~ 迄日」;整張可點擊進入活動詳情頁。
+   有週期或 VIP 門檻的活動在圖區右上角疊標籤(UI.promos.tags,REQ-0028)。活動中心與首頁片單共用同一份元件。Demo 指向本機自製圖檔;正式版為後台上傳後的 CDN 位址。 */
+(function () {
+  UI.promoCard = function (p) {
+    const tags = UI.promos.tags(p);
+    const type = (MOCK.promoTypes.find((t) => t.value === p.promo_type) || {}).label;
+    return UI.h('a', { class: 'ui-promo', href: `#/promos/${p.content_id}`, 'aria-label': `${p.title},${p.start_at} 至 ${p.end_at}` },
+      UI.h('span', { class: 'ui-promo__media' },
+        UI.promoArt({ kind: 'plain', src: p.image_url }),
+        ...(tags.length ? [UI.h('span', { class: 'ui-promo__tags' }, tags.map((t) => UI.badge(t)))] : [])),
+      UI.h('span', { class: 'ui-promo__body' },
+        UI.h('strong', { class: 'ui-promo__title' }, p.title),
+        UI.h('span', { class: 'ui-promo__meta' }, `${type} · ${p.start_at.slice(5)} ~ ${p.end_at.slice(5)}`)));
+  };
+})();

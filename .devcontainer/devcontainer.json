@@ -1,0 +1,12 @@
+{
+  "name": "站台預覽",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "站台預覽",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postAttachCommand": "curl -s -o /dev/null http://localhost:8080/ && echo '站台預覽已在執行(埠 8080)' || python3 -m http.server 8080"
+}

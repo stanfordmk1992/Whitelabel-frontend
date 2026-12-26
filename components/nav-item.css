@@ -7,6 +7,11 @@
 .ui-nav--row.is-active .ui-icon { color: var(--text-link); }
 .ui-nav--stack { flex-direction: column; justify-content: center; gap: 2px; font-size: 11px; }
 .ui-nav--stack.is-active { color: var(--text-link); } /* 手機底部導航直排項:深色的 --active-text 是白色,和其他項分不出來,改用連結色 */
+/* 底部導航標籤(REQ-0046):各語言文字長短不一,單行、放不下加省略號(完整文字在 title) */
+.ui-nav--stack .ui-nav__label { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 側導航清單列的標籤(REQ-0047 FP-09):單行、放不下加省略號(完整文字在 title),列高不變 */
+.ui-nav--row .ui-nav__label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* H5 側導航(左側抽屜)的清單項高度至少 44 */
 .ui-modal--left .ui-nav--row { height: 44px; }

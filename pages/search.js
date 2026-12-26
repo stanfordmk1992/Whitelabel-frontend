@@ -10,14 +10,14 @@ Pages.search = function (params) {
   function paint() {
     const key = q.trim();
     if (!key) {
-      results.replaceChildren(UI.sectionHeader({ title: '熱門遊戲' }), tiles(UI.lobby.filter({ mode: 'tag', value: 'hot' }), true));
+      results.replaceChildren(UI.sectionHeader({ title: UI.t('lobby.hot', '熱門遊戲') }), tiles(UI.lobby.filter({ mode: 'tag', value: 'hot' }), true));
       return;
     }
     const list = UI.lobby.search(key);
-    results.replaceChildren(h('p', { class: 'page-lead num' }, `共 ${list.length} 款`),
-      list.length ? tiles(list) : h('div', { class: 'lobby-empty' }, '沒有符合條件的遊戲,請調整篩選條件。'));
+    results.replaceChildren(h('p', { class: 'page-lead num' }, UI.t('games.count', '共 {n} 款', { n: list.length })),
+      list.length ? tiles(list) : h('div', { class: 'lobby-empty' }, UI.t('games.empty', '沒有符合條件的遊戲,請調整篩選條件。')));
   }
-  const box = UI.input({ label: '搜尋遊戲', hideLabel: true, icon: 'search', placeholder: '搜尋遊戲名稱', value: q,
+  const box = UI.input({ label: UI.t('search.label', '搜尋遊戲'), hideLabel: true, icon: 'search', placeholder: UI.t('search.placeholder', '搜尋遊戲名稱'), value: q,
     onInput: (e) => {
       q = e.target.value; const key = q.trim();
       try { history.replaceState(null, '', '#/search' + (key ? '?q=' + encodeURIComponent(key) : '')); } catch (err) { /* 沙盒框架可能禁止,忽略 */ }

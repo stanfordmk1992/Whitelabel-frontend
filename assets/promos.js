@@ -1,9 +1,10 @@
 /* 工具:Promos — 活動與 Banner 的可見判定(純函式,只算不畫,不依賴瀏覽器,可被 Node 測試直接載入;比照 assets/home.js)。
    全站只有這一份判定(REQ-0028 R-07~R-13):發布狀態 + VIP 門檻(vip_level_min,訪客當 VIP0)。
-   每次呼叫都重新讀 MOCK 與登入狀態、不快取,所以登入或登出後頁面重畫就會跟著改變。載入順序:data/mock.js 之後。 */
+   每次呼叫都重新讀 MOCK 與登入狀態、不快取,所以登入或登出後頁面重畫就會跟著改變。載入順序:dom.js(UI.t)、data/mock.js 之後。 */
 (function () {
   window.UI = window.UI || {};
-  const PERIOD = { weekly: '每週', monthly: '每月' }; /* promo_period 的值 → 標籤文字 */
+  /* promo_period 的值 → 標籤文字;每次呼叫才取當下語言(不在載入時求值) */
+  const periodLabel = (v) => (v === 'weekly' ? UI.t('promos.period.weekly', '每週') : v === 'monthly' ? UI.t('promos.period.monthly', '每月') : '');
 
   /* R-07:看的人的 VIP 等級;未登入是 0 */
   const viewerLevel = () => (UI.state && UI.state.loggedIn ? MOCK.member.vip.level : 0);
@@ -20,8 +21,8 @@
 
   /* R-11:要顯示的標籤,週期在前、VIP 專屬在後;VIP 專屬不帶等級數字 */
   const tags = (p) => [
-    ...(PERIOD[p.promo_period] ? [{ label: PERIOD[p.promo_period], tone: 'neutral' }] : []),
-    ...(p.vip_level_min == null ? [] : [{ label: 'VIP 專屬', tone: 'hot' }]),
+    ...(periodLabel(p.promo_period) ? [{ label: periodLabel(p.promo_period), tone: 'neutral' }] : []),
+    ...(p.vip_level_min == null ? [] : [{ label: UI.t('promos.viponly', 'VIP 專屬'), tone: 'hot' }]),
   ];
 
   UI.promos = { viewerLevel, visible, list, banners, tags };

@@ -16,12 +16,12 @@
         h('ul', { class: 'ui-footer__list' }, gp.items.map((it) => h('li', null, link(it))))));
     const licenses = MOCK.licenses || [];
     return h('footer', { class: 'ui-footer' }, h('div', { class: 'ui-footer__inner' },
-      h('nav', { class: 'ui-footer__groups', 'aria-label': '頁尾導覽' }, groups),
-      licenses.length ? h('section', { class: 'ui-footer__licenses' }, h('h2', { class: 'ui-footer__title' }, '牌照展示'),
-        h('ul', { class: 'ui-footer__plates' }, licenses.map((l) => h('li', { class: 'ui-footer__plate' }, l.label)))) : null,
-      h('p', { class: 'ui-footer__brand' }, `© ${new Date().getFullYear()} ${MOCK.tenant.brand_name} · 由 ${MOCK.tenant.operator_name} 營運`),
+      h('nav', { class: 'ui-footer__groups', 'aria-label': UI.t('footer.nav.aria', '頁尾導覽') }, groups),
+      licenses.length ? h('section', { class: 'ui-footer__licenses' }, h('h2', { class: 'ui-footer__title' }, UI.t('footer.licenses', '牌照展示')),
+        h('ul', { class: 'ui-footer__plates' }, licenses.map((l) => h('li', { class: 'ui-footer__plate' }, UI.td(l.label))))) : null,
+      h('p', { class: 'ui-footer__brand' }, UI.t('footer.brand', '© {year} {brand} · 由 {operator} 營運', { year: new Date().getFullYear(), brand: MOCK.tenant.brand_name, operator: UI.td(MOCK.tenant.operator_name) })),
       h('div', { class: 'ui-footer__notes' },
-        h('strong', null, MOCK.tenant.market_profile.notice),
-        h('span', null, '本頁為展示用 Demo:所有內容皆為虛構示意,未接入任何金流或遊戲商。'))));
+        h('strong', null, UI.td(MOCK.tenant.market_profile.notice)),
+        h('span', null, UI.t('footer.demo', '本頁為展示用 Demo:所有內容皆為虛構示意,未接入任何金流或遊戲商。')))));
   };
 })();

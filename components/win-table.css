@@ -18,9 +18,9 @@
 .ui-win__mult .ui-badge { white-space: nowrap; }
 .ui-win__head .ui-win__pay { display: block; text-align: right; }
 .ui-win__empty { padding: var(--space-8) var(--space-4); text-align: center; color: var(--text-muted); }
-/* H5(≤959):玩家、遊戲、派彩 3 欄;金額在上、倍數標籤在下(列高隨內容);右側留白避開浮動按鈕(浮動按鈕在這個範圍都顯示) */
+/* H5(≤959):玩家、遊戲、派彩 3 欄;金額在上、倍數標籤在下(列高隨內容);左右內距相同、內容列左右填滿(REQ-0044 取代 REQ-0006 的右側留白) */
 @media (max-width: 959px) {
-  .ui-win__head, .ui-win__row { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) 124px; padding: 0 72px 0 var(--space-3); gap: var(--space-2); }
+  .ui-win__head, .ui-win__row { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) 124px; padding: 0 var(--space-3); gap: var(--space-2); }
   .ui-win__row { height: auto; min-height: 48px; padding-top: var(--space-2); padding-bottom: var(--space-2); }
   .ui-win__head .ui-win__time, .ui-win__head .ui-win__bet, .ui-win__row .ui-win__time, .ui-win__row .ui-win__bet { display: none; }
   .ui-win__pay { flex-direction: column; align-items: flex-end; gap: 2px; }

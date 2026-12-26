@@ -3,7 +3,7 @@
 (function () {
   UI.progress = function ({ value = 0, max = 100, label, valueText, mark, markLabel } = {}) {
     const pct = Math.max(0, Math.min(100, Math.round(value / max * 100)));
-    const bar = UI.h('div', { class: 'ui-progress__bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label || '進度' },
+    const bar = UI.h('div', { class: 'ui-progress__bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': label || UI.t('progress.default', '進度') },
       UI.h('span', { class: 'ui-progress__fill', style: `width:${pct}%` }));
     const track = mark == null ? bar : UI.h('div', { class: 'ui-progress__track' }, bar,
       UI.h('span', { class: 'ui-progress__mark', style: `left:${Math.max(0, Math.min(100, mark))}%`, title: markLabel || null, 'data-mark': String(mark) }));

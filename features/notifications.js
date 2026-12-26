@@ -11,18 +11,18 @@
     const box = h('div', { class: 'li-group' });
     const icons = { announcement: 'megaphone', promo: 'gift', account: 'wallet', system: 'shield' };
     const snapshot = list().map((n) => ({ ...n }));
-    const scopes = [{ value: 'announcement', label: '公告' }, { value: 'personal', label: '個人' }]
+    const scopes = [{ value: 'announcement', label: UI.t('notify.tab.announcement', '公告') }, { value: 'personal', label: UI.t('notify.tab.personal', '個人') }]
       .map((t) => ({ ...t, dot: snapshot.some((n) => n.unread && inTab[t.value](n)) }));
     function paint(scope) {
       const items = snapshot.filter(inTab[scope]);
-      box.replaceChildren(...(items.length ? items.map((n) => UI.listItem({ icon: icons[n.scope], title: n.title, desc: n.desc, meta: n.time, unread: n.unread, chevron: false }))
-        : [h('div', { class: 'lobby-empty' }, '目前沒有通知。')]));
+      box.replaceChildren(...(items.length ? items.map((n) => UI.listItem({ icon: icons[n.scope], title: UI.td(n.title), desc: UI.td(n.desc), meta: n.time, unread: n.unread, chevron: false }))
+        : [h('div', { class: 'lobby-empty' }, UI.t('notify.empty', '目前沒有通知。'))]));
     }
     paint('announcement');
     const body = h('div', { class: 'auth-body' },
-      loggedIn ? UI.tabs({ label: '通知分類', items: scopes, fill: true, onChange: paint }) : null,
+      loggedIn ? UI.tabs({ label: UI.t('notify.tabs.aria', '通知分類'), items: scopes, fill: true, onChange: paint }) : null,
       box,
-      loggedIn ? null : UI.button({ label: '登入查看全部通知', full: true, variant: 'secondary', onClick: () => { m.close(); Features.openAuth('login'); } }));
-    const m = UI.modal({ title: '通知中心', pc: 'right', body, onClose: () => { list().forEach((n) => { n.unread = false; }); if (onClosed) onClosed(); } });
+      loggedIn ? null : UI.button({ label: UI.t('notify.login', '登入查看全部通知'), full: true, variant: 'secondary', onClick: () => { m.close(); Features.openAuth('login'); } }));
+    const m = UI.modal({ title: UI.t('topbar.bell', '通知中心'), pc: 'right', body, onClose: () => { list().forEach((n) => { n.unread = false; }); if (onClosed) onClosed(); } });
   };
 })();

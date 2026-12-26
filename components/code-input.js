@@ -2,10 +2,10 @@
    UI.codeInput({ label, name, length, onInput, onComplete });回傳元素帶 getValue()、setValue(str)、clear()(清空並聚焦第一格)、setError(msg)(空字串清除)、focus()。
    只收數字;輸入後焦點跳下一格;一格收到多位(貼上、簡訊自動帶入)依序分配到後面的格子;在已有數字的格子再輸入數字:取代本格、焦點到下一格、其他格不變;輸入非數字:本格不變、焦點不動;Backspace 在空格時回上一格並清掉它;左右方向鍵移動焦點(REQ-0029) */
 (function () {
-  UI.codeInput = function ({ label = '驗證碼', name = 'verify_code', length = 6, onInput, onComplete } = {}) {
+  UI.codeInput = function ({ label = UI.t('code.label', '驗證碼'), name = 'verify_code', length = 6, onInput, onComplete } = {}) {
     const digits = (s) => String(s || '').replace(/\D/g, '');
     const cells = Array.from({ length }, (_, i) => UI.h('input', {
-      class: 'ui-code__cell', type: 'text', inputmode: 'numeric', maxlength: String(length), 'aria-label': `第 ${i + 1} 位`,
+      class: 'ui-code__cell', type: 'text', inputmode: 'numeric', maxlength: String(length), 'aria-label': UI.t('code.cell.aria', '第 {n} 位', { n: i + 1 }),
       autocomplete: i === 0 ? 'one-time-code' : 'off', name: i === 0 ? name : null,
       onInput: (e) => typed(i, e.target.value), onPaste: (e) => { e.preventDefault(); fill(0, (e.clipboardData && e.clipboardData.getData('text')) || '', true); },
       onKeydown: (e) => key(i, e),

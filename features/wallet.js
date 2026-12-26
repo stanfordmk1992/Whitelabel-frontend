@@ -19,14 +19,14 @@ window.Features = window.Features || {};
     if (code === UI.state.currency || !MOCK.currencies.some((c) => c.currency_code === code)) return;
     UI.state.currency = code;
     Features.emitWalletChange();
-    UI.toast(`當前幣種已切換為 ${code}`);
+    UI.toast(UI.t('wallet.switched', '當前幣種已切換為 {code}', { code }));
   };
 
   /* 幣種清單的列:持有的每個幣種一列,右側是真實餘額,當前幣種多一個「當前」標記;點了以代碼呼叫 onSelect */
   Features.walletRows = function ({ onSelect } = {}) {
     return Features.walletHeld().map((code) => UI.listItem({
       title: code, meta: UI.money.format(UI.state.wallets[code].cash, code), chevron: false,
-      trailing: UI.state.currency === code ? UI.badge({ label: '當前', tone: 'brand' }) : null,
+      trailing: UI.state.currency === code ? UI.badge({ label: UI.t('cur.current', '當前'), tone: 'brand' }) : null,
       onClick: () => { if (onSelect) onSelect(code); },
     }));
   };
@@ -35,7 +35,7 @@ window.Features = window.Features || {};
   const isDesktop = () => window.matchMedia('(min-width: 960px)').matches;
   /* 關閉後把焦點放到當下頂部列的錢包標籤(頂部列重畫後原本的標籤可能已不在頁面上;比照獎勵抽屜) */
   function focusChip() { const chip = document.querySelector('.ui-wallet'); if (chip) chip.focus(); }
-  const emptyText = () => h('div', { class: 'lobby-empty' }, '目前沒有餘額');
+  const emptyText = () => h('div', { class: 'lobby-empty' }, UI.t('wallet.panel.empty', '目前沒有餘額'));
 
   Features.openWalletEntry = function () { return isDesktop() ? Features.openWalletModal() : Features.openWalletList(); };
 
@@ -44,13 +44,13 @@ window.Features = window.Features || {};
     const code = UI.state.currency, w = UI.state.wallets[code], held = Features.walletHeld();
     let m;
     const go = (tab) => () => { m.close(); Features.openWallet(tab); };
-    m = UI.modal({ title: '錢包', onClose: focusChip,
+    m = UI.modal({ title: UI.t('wallet.group', '錢包'), onClose: focusChip,
       body: h('div', { class: 'wallet-body' },
-        h('div', { class: 'wallet-sum' }, h('span', { class: 'ui-member__cap' }, '當前幣種'), h('strong', { class: 'num' }, UI.money.format(w ? w.cash : 0, code))),
+        h('div', { class: 'wallet-sum' }, h('span', { class: 'ui-member__cap' }, UI.t('wallet.panel.current', '當前幣種')), h('strong', { class: 'num' }, UI.money.format(w ? w.cash : 0, code))),
         h('div', { class: 'wallet-acts' },
-          UI.button({ label: '存款', onClick: go('deposit') }),
-          UI.button({ label: '換匯', variant: 'secondary', onClick: go('exchange') }),
-          UI.button({ label: '提款', variant: 'secondary', onClick: go('withdraw') })),
+          UI.button({ label: UI.t('wallet.deposit', '存款'), onClick: go('deposit') }),
+          UI.button({ label: UI.t('wallet.exchange', '換匯'), variant: 'secondary', onClick: go('exchange') }),
+          UI.button({ label: UI.t('wallet.withdraw', '提款'), variant: 'secondary', onClick: go('withdraw') })),
         held.length ? h('div', { class: 'cur-grid' }, held.map((c) => UI.currencyCard({ code: c, amount: UI.state.wallets[c].cash }))) : emptyText()) });
     return m;
   };
@@ -59,9 +59,9 @@ window.Features = window.Features || {};
   Features.openWalletList = function () {
     let m;
     const rows = Features.walletRows({ onSelect: (code) => { Features.selectCurrency(code); m.close(); } });
-    m = UI.modal({ title: '選擇幣種', onClose: focusChip,
+    m = UI.modal({ title: UI.t('wallet.panel.pick', '選擇幣種'), onClose: focusChip,
       body: h('div', null, rows.length ? rows : emptyText()),
-      actions: [UI.button({ label: '錢包', size: 'lg', full: true, onClick: () => { m.close(); Features.openWallet(); } })] });
+      actions: [UI.button({ label: UI.t('wallet.group', '錢包'), size: 'lg', full: true, onClick: () => { m.close(); Features.openWallet(); } })] });
     return m;
   };
 })();

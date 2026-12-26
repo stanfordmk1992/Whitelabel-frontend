@@ -17,4 +17,21 @@
     return el;
   }
   g.UI.h = h;
+  /* 翻譯(REQ-0046):UI.t(key, def, params)。def 是呼叫端內嵌的繁體中文原文;目前語言是 zh-Hant 或字典沒有這個鍵時回傳 def。
+     {名稱} 以 params.名稱 取代,沒有對應參數時原樣保留。字典與語言狀態在 assets/i18n.js(UI.i18n);沒載入它時直接回傳套用參數後的 def。UI.t 全站只定義在這裡 */
+  g.UI.t = function (key, def, params) {
+    let s = def;
+    const i = g.UI.i18n;
+    if (i && i.get() !== 'zh-Hant') { const v = i.lookup(key); if (typeof v === 'string') s = v; }
+    return params ? s.replace(/\{(\w+)\}/g, (m, k) => (params[k] != null ? params[k] : m)) : s;
+  };
+  /* 資料文字翻譯(REQ-0049):UI.td(text),text 是 data/mock.js 或文件的繁體中文原文。非空字串且目前語言不是 zh-Hant、旁表(data/mock-i18n.js,經 UI.i18n 登記)有譯文時回傳譯文,
+     其餘(非字串、空字串、zh-Hant、沒載入 i18n.js 或旁表、查不到)一律回傳原文,不丟例外。查表邏輯在 UI.i18n.lookupData。UI.td 全站只定義在這裡 */
+  g.UI.td = function (text) {
+    if (typeof text !== 'string' || text === '') return text;
+    const i = g.UI.i18n;
+    if (!i || typeof i.lookupData !== 'function' || i.get() === 'zh-Hant') return text;
+    const v = i.lookupData(text);
+    return typeof v === 'string' ? v : text;
+  };
 })(window);

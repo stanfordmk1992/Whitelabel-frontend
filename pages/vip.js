@@ -13,8 +13,8 @@
 
     /* 等級卡軌道;會員預設定位在目前等級(只捲動軌道本身,不帶動整頁) */
     const track = () => {
-      if (!levels.length) return h('p', { class: 'lobby-empty' }, '等級資料準備中');
-      const rail = UI.rail({ title: '等級與特權', variant: 'vip',
+      if (!levels.length) return h('p', { class: 'lobby-empty' }, UI.t('vip.page.nolevels', '等級資料準備中'));
+      const rail = UI.rail({ title: UI.t('vip.page.rail', '等級與特權'), variant: 'vip',
         items: levels.map((l) => UI.vipLevelCard({ level: l, state: member ? v.status(l.vip_level, member.level.vip_level) : null })) });
       if (member) setTimeout(() => {
         const tr = rail.querySelector('.ui-rail__track'), cur = rail.querySelector('.ui-vipcard.is-current');
@@ -22,15 +22,15 @@
       }, 0);
       return rail;
     };
-    const rules = h('section', { class: 'vip-rules' }, UI.sectionHeader({ title: '規則說明' }),
+    const rules = h('section', { class: 'vip-rules' }, UI.sectionHeader({ title: UI.t('rules.title', '規則說明') }),
       h('ul', { class: 'vip-rules__list' }, v.rules().map((t) => h('li', null, t))));
 
     if (!member) {
       return h('div', { class: 'page page--wide' },
-        h('header', null, h('h1', { class: 'page-title' }, 'VIP 俱樂部')),
+        h('header', null, h('h1', { class: 'page-title' }, UI.t('nav.vip', 'VIP 俱樂部'))),
         h('div', { class: 'vip-cta' },
-          UI.button({ label: '登入', onClick: () => Features.openAuth('login') }),
-          UI.button({ label: '註冊', variant: 'secondary', onClick: () => Features.openAuth('register') })),
+          UI.button({ label: UI.t('auth.login', '登入'), onClick: () => Features.openAuth('login') }),
+          UI.button({ label: UI.t('auth.register', '註冊'), variant: 'secondary', onClick: () => Features.openAuth('register') })),
         track(), rules);
     }
 
@@ -40,49 +40,50 @@
        通知發出後由下方的訂閱重畫「我的獎勵」(獎勵面板領取時也會走同一條路) */
     const claimOne = (r) => Features.requireLogin(() => {
       if (!UI.vip.claim(r.content_id).count) return;
-      Features.emitWalletChange(); UI.toast(`已領取 ${UI.money.format(r.amount, r.currency_code)},入帳真實錢包`);
+      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimed', '已領取 {amount},入帳真實錢包', { amount: UI.money.format(r.amount, r.currency_code) }));
     });
     const claimAll = () => Features.requireLogin(() => {
       const res = UI.vip.claimAll();
       if (!res.count) return;
-      Features.emitWalletChange(); UI.toast(`已領取 ${res.count} 筆共 ${UI.money.number(res.total, 'USDT')} USDT,入帳真實錢包`);
+      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimedall', '已領取 {count} 筆共 {total} USDT,入帳真實錢包', { count: res.count, total: UI.money.number(res.total, 'USDT') }));
     });
     function paintRewards() {
       const claimable = v.claimable();
       const total = claimable.reduce((s, r) => s + r.amount, 0);
       const rewardRow = (r) => UI.listItem({
-        icon: 'gift', title: r.title, desc: r.status === 'in_progress' ? `${r.summary}(升級後開放)` : `${r.summary} · 領取期限 ${r.end_at}`,
+        icon: 'gift', title: UI.td(r.title), desc: r.status === 'in_progress' ? UI.t('vip.reward.locked', '{summary}(升級後開放)', { summary: UI.td(r.summary) }) : UI.t('vip.reward.deadline', '{summary} · 領取期限 {end}', { summary: UI.td(r.summary), end: r.end_at }),
         meta: `${UI.money.number(r.amount, r.currency_code)} ${r.currency_code}`, chevron: false,
-        trailing: r.status === 'claimable' ? UI.button({ label: '領取', size: 'sm', onClick: () => claimOne(r) })
-          : UI.badge({ label: r.status === 'claimed' ? '已領取' : '未達成', tone: r.status === 'claimed' ? 'new' : 'neutral' }) });
-      rewardsBox.replaceChildren(UI.sectionHeader({ title: '我的獎勵' }),
+        trailing: r.status === 'claimable' ? UI.button({ label: UI.t('rewards.claim', '領取'), size: 'sm', onClick: () => claimOne(r) })
+          : UI.badge({ label: r.status === 'claimed' ? UI.t('rewards.claimedtag', '已領取') : UI.t('vip.page.notmet', '未達成'), tone: r.status === 'claimed' ? 'new' : 'neutral' }) });
+      rewardsBox.replaceChildren(UI.sectionHeader({ title: UI.t('vip.page.myrewards', '我的獎勵') }),
         h('div', { class: 'li-group' }, MOCK.vipRewards.map(rewardRow)),
-        ...(claimable.length > 1 ? [UI.button({ label: `全部領取 ${UI.money.number(total, 'USDT')} USDT`, size: 'lg', full: true, onClick: claimAll })] : []));
+        ...(claimable.length > 1 ? [UI.button({ label: UI.t('rewards.claimall.amount', '全部領取 {amount} USDT', { amount: UI.money.number(total, 'USDT') }), size: 'lg', full: true, onClick: claimAll })] : []));
     }
     paintRewards();
     Features.onWalletChange(() => { if (rewardsBox.isConnected) paintRewards(); }); /* 別處領取後自己重畫;頁面不在畫面上時不動作(訂閱只增不減是既有的做法,見 pages/wallet.js) */
 
     /* 摘要卡:等級、升級進度(條上標出保級線)、保級狀態、結算倒數、經驗來源小計 */
     const keep = member.keep;
-    const keepText = member.lowest ? null : keep.reached ? '已達保級' : `距離保級還差 ${v.formatExp(keep.short)}`;
+    const keepText = member.lowest ? null : keep.reached ? UI.t('vip.page.keepreached', '已達保級') : UI.t('vip.page.keepshort', '距離保級還差 {exp}', { exp: v.formatExp(keep.short) });
     const countdown = h('strong', { class: 'num vip-sum__count' });
     const setText = () => { const now = new Date(), end = v.settleEnd(MOCK.member.vip, now); if (end) countdown.textContent = v.formatRemain(end - now); };
     const tick = () => { if (!countdown.isConnected) return stopCountdown(); setText(); }; /* 離開頁面、登出或重畫後節點已不在頁面上,自行停止 */
-    const src = member.sources, srcItems = [['帶入', src.carry], ['流水', src.turnover], ['活動', src.promo], ['簽到', src.checkin], ['邀請', src.invite]];
+    const src = member.sources, srcItems = [[UI.t('vip.page.src.carry', '帶入'), src.carry], [UI.t('vip.card.turnover', '流水'), src.turnover], [UI.t('nav.promos', '活動'), src.promo],
+      [UI.t('vip.card.checkin', '簽到'), src.checkin], [UI.t('vip.page.src.invite', '邀請'), src.invite]];
     const summary = h('section', { class: 'vip-sum' },
       h('div', { class: 'vip-sum__head' }, UI.vipBadge({ level: member.level, loading: 'eager' }),
         h('div', { class: 'vip-sum__who' }, h('strong', { class: 'vip-sum__name' }, member.name),
-          h('span', { class: 'num' }, `經驗 ${v.formatExp(member.exp)}`))),
-      UI.progress({ label: member.top ? '保級進度' : `距離 ${v.name(member.up)}(需 ${v.formatExp(member.max)} 經驗)`, value: member.percent, valueText: `${member.percent}%`,
-        mark: member.markPct, markLabel: member.markPct == null ? null : `保級線 ${v.formatExp(keep.line)}` }),
-      member.lowest ? h('p', { class: 'vip-sum__note' }, '最低等級不會降級,經驗持續累積')
+          h('span', { class: 'num' }, UI.t('vip.page.exp', '經驗 {exp}', { exp: v.formatExp(member.exp) })))),
+      UI.progress({ label: member.top ? UI.t('member.keep', '保級進度') : UI.t('vip.page.toward', '距離 {name}(需 {exp} 經驗)', { name: v.name(member.up), exp: v.formatExp(member.max) }), value: member.percent, valueText: `${member.percent}%`,
+        mark: member.markPct, markLabel: member.markPct == null ? null : UI.t('vip.page.keepline', '保級線 {line}', { line: v.formatExp(keep.line) }) }),
+      member.lowest ? h('p', { class: 'vip-sum__note' }, UI.t('vip.page.lowest', '最低等級不會降級,經驗持續累積'))
         : h('div', { class: 'vip-sum__keep' },
           UI.badge({ label: keepText, tone: keep.reached ? 'new' : 'hot' }),
-          h('span', { class: 'num' }, `保級線 ${v.formatExp(keep.line)}`),
-          member.end ? h('span', { class: 'vip-sum__settle' }, '距離結算 ', countdown) : null),
+          h('span', { class: 'num' }, UI.t('vip.page.keepline', '保級線 {line}', { line: v.formatExp(keep.line) })),
+          member.end ? h('span', { class: 'vip-sum__settle' }, UI.t('vip.page.settle', '距離結算') + ' ', countdown) : null),
       h('dl', { class: 'vip-sum__src' }, srcItems.map(([k, n]) => h('div', null, h('dt', null, k), h('dd', { class: 'num' }, v.formatExp(n)))),
-        h('div', { class: 'vip-sum__total' }, h('dt', null, '合計'), h('dd', { class: 'num' }, v.formatExp(member.sourcesTotal)))));
-    root.append(h('header', null, h('h1', { class: 'page-title' }, 'VIP 俱樂部'), h('p', { class: 'page-lead' }, '獎勵領取後直接入真實錢包,不需額外流水。')),
+        h('div', { class: 'vip-sum__total' }, h('dt', null, UI.t('vip.page.total', '合計')), h('dd', { class: 'num' }, v.formatExp(member.sourcesTotal)))));
+    root.append(h('header', null, h('h1', { class: 'page-title' }, UI.t('nav.vip', 'VIP 俱樂部')), h('p', { class: 'page-lead' }, UI.t('vip.page.lead', '獎勵領取後直接入真實錢包,不需額外流水。'))),
       summary, track(), rewardsBox, rules);
     if (member.end) { setText(); countdownTimer = setInterval(tick, 1000); }
     return root;

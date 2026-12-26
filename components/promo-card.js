@@ -4,12 +4,12 @@
   UI.promoCard = function (p) {
     const tags = UI.promos.tags(p);
     const type = (MOCK.promoTypes.find((t) => t.value === p.promo_type) || {}).label;
-    return UI.h('a', { class: 'ui-promo', href: `#/promos/${p.content_id}`, 'aria-label': `${p.title},${p.start_at} 至 ${p.end_at}` },
+    return UI.h('a', { class: 'ui-promo', href: `#/promos/${p.content_id}`, 'aria-label': UI.t('promo.aria', '{title},{start} 至 {end}', { title: UI.td(p.title), start: p.start_at, end: p.end_at }) },
       UI.h('span', { class: 'ui-promo__media' },
         UI.promoArt({ kind: 'plain', src: p.image_url }),
         ...(tags.length ? [UI.h('span', { class: 'ui-promo__tags' }, tags.map((t) => UI.badge(t)))] : [])),
       UI.h('span', { class: 'ui-promo__body' },
-        UI.h('strong', { class: 'ui-promo__title' }, p.title),
-        UI.h('span', { class: 'ui-promo__meta' }, `${type} · ${p.start_at.slice(5)} ~ ${p.end_at.slice(5)}`)));
+        UI.h('strong', { class: 'ui-promo__title' }, UI.td(p.title)),
+        UI.h('span', { class: 'ui-promo__meta' }, `${UI.td(type)} · ${p.start_at.slice(5)} ~ ${p.end_at.slice(5)}`)));
   };
 })();

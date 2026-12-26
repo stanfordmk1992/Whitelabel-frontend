@@ -9,13 +9,13 @@ Pages.games = function (params) {
 
   if (UI.lobby.level(state) === 2) {
     const rows = UI.lobby.sections(state).map((r) => UI.rail({ title: r.title, icon: r.icon, linkLabel: r.linkLabel, href: r.href,
-      items: r.games.map((g) => UI.gameTile(g, { hideTag: r.hideTag })), more: r.more ? { href: r.more, label: '更多' } : undefined }));
+      items: r.games.map((g) => UI.gameTile(g, { hideTag: r.hideTag })), more: r.more ? { href: r.more, label: UI.t('rail.more', '更多') } : undefined }));
     /* 遊戲大廳(沒有參數或 group=casino)與體育(group=sports)的 Banner 放最上面;theme=all 沒有;版位沒有可顯示的就不建立輪播(REQ-0028 R-20~R-24) */
     const slot = !state.mode || (state.mode === 'group' && state.value === 'casino') ? 'lobby.casino' : state.mode === 'group' && state.value === 'sports' ? 'lobby.sports' : null;
     const items = slot ? UI.promos.banners(slot) : [];
     return h('div', { class: 'page' },
       ...(items.length ? [UI.bannerCarousel(items)] : []),
-      h('header', { class: 'lobby-head' }, heading, UI.button({ icon: 'search', variant: 'ghost', ariaLabel: '搜尋遊戲', href: '#/search' })),
+      h('header', { class: 'lobby-head' }, heading, UI.button({ icon: 'search', variant: 'ghost', ariaLabel: UI.t('search.label', '搜尋遊戲'), href: '#/search' })),
       rows);
   }
 
@@ -29,11 +29,11 @@ Pages.games = function (params) {
   }
   function paint() {
     const list = UI.lobby.filter(state);
-    count.textContent = `共 ${list.length} 款`;
+    count.textContent = UI.t('games.count', '共 {n} 款', { n: list.length });
     grid.replaceChildren(...(list.length ? list.map((g) => UI.gameTile(g, { hideTag: state.mode === 'tag' }))
-      : [h('div', { class: 'lobby-empty' }, '沒有符合條件的遊戲,請調整篩選條件。')]));
+      : [h('div', { class: 'lobby-empty' }, UI.t('games.empty', '沒有符合條件的遊戲,請調整篩選條件。'))]));
   }
-  const provider = UI.select({ label: '遊戲商', hideLabel: true, value: state.provider || 'all', options: UI.lobby.providerOptions(state),
+  const provider = UI.select({ label: UI.t('games.provider', '遊戲商'), hideLabel: true, value: state.provider || 'all', options: UI.lobby.providerOptions(state),
     onChange: (v) => { state.provider = v === 'all' ? null : v; sync(); paint(); } });
   paint(); setTimeout(sync, 0);
   return h('div', { class: 'page' },

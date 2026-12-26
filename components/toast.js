@@ -14,9 +14,9 @@
     box.append(t);
     setTimeout(remove, ms);
   };
-  UI.soon = () => () => UI.toast('即將開放');
+  UI.soon = () => () => UI.toast(UI.t('toast.soon', '即將開放'));
   UI.copy = function (text, label) {
-    const done = () => UI.toast(`${label}已複製`);
-    try { navigator.clipboard.writeText(text).then(done, () => UI.toast('無法自動複製,請手動選取')); } catch (e) { UI.toast('無法自動複製,請手動選取'); }
+    const done = () => UI.toast(UI.t('toast.copied', '{label}已複製', { label }));
+    try { navigator.clipboard.writeText(text).then(done, () => UI.toast(UI.t('toast.copyfail', '無法自動複製,請手動選取'))); } catch (e) { UI.toast(UI.t('toast.copyfail', '無法自動複製,請手動選取')); }
   };
 })();

@@ -17,14 +17,14 @@ window.Features = window.Features || {};
 
   Features.guideFunds = function ({ game }) {
     const cur = UI.state.currency;
-    const lines = [`${cur} 錢包目前沒有餘額,無法進入《${game.name}》。`, '充值,或從其他幣種錢包換匯後即可開始。'];
+    const lines = [UI.t('exchange.guide.empty', '{cur} 錢包目前沒有餘額,無法進入《{game}》。', { cur, game: UI.td(game.name) }), UI.t('exchange.guide.hint', '充值,或從其他幣種錢包換匯後即可開始。')];
     let m;
     m = UI.modal({
-      title: '錢包餘額為 0',
+      title: UI.t('exchange.guide.title', '錢包餘額為 0'),
       body: h('div', { class: 'wallet-body' }, lines.map((t) => h('p', null, t)),
         h('div', { class: 'wallet-acts wallet-acts--two' },
-          UI.button({ label: '充值', onClick: () => { m.close(); location.hash = '#/wallet?tab=deposit'; } }),
-          UI.button({ label: '換匯', variant: 'secondary', onClick: () => { m.close(); Features.openExchange({ to: cur }); } }))),
+          UI.button({ label: UI.t('exchange.deposit', '充值'), onClick: () => { m.close(); location.hash = '#/wallet?tab=deposit'; } }),
+          UI.button({ label: UI.t('wallet.exchange', '換匯'), variant: 'secondary', onClick: () => { m.close(); Features.openExchange({ to: cur }); } }))),
     });
   };
 
@@ -38,33 +38,33 @@ window.Features = window.Features || {};
     let from = withCash.find((c) => c !== (to || UI.state.currency)) || codes[0];
     to = to || codes.find((c) => c !== from);
     const opts = codes.map((c) => ({ value: c, label: c }));
-    const fromSel = UI.select({ label: '從(真實餘額)', value: from, options: opts, onChange: (v) => { from = v; paint(); } });
-    const toSel = UI.select({ label: '換成', value: to, options: opts, onChange: (v) => { to = v; paint(); } });
-    const amt = UI.input({ label: '換出數量', name: 'exchange_amount', placeholder: '輸入數量', autocomplete: 'off', onInput: () => paint() });
+    const fromSel = UI.select({ label: UI.t('exchange.from', '從(真實餘額)'), value: from, options: opts, onChange: (v) => { from = v; paint(); } });
+    const toSel = UI.select({ label: UI.t('exchange.to', '換成'), value: to, options: opts, onChange: (v) => { to = v; paint(); } });
+    const amt = UI.input({ label: UI.t('exchange.amount', '換出數量'), name: 'exchange_amount', placeholder: UI.t('exchange.amount.ph', '輸入數量'), autocomplete: 'off', onInput: () => paint() });
     const preview = h('div', { class: 'exchange-preview', 'aria-live': 'polite' });
     const calc = () => { const n = parseFloat(amt.field.value); return Number.isFinite(n) && n > 0 ? n : 0; };
     function paint() {
       const n = calc(), q = quote(from, to, Math.min(n, UI.state.wallets[from].cash));
       preview.replaceChildren(
-        h('span', { class: 'ui-member__cap' }, `可換出 ${UI.money.format(UI.state.wallets[from].cash, from)}`),
-        h('strong', { class: 'num' }, `預估收到 ${UI.money.format(q.got, to)}`),
-        ...(n > 0 && from !== to ? [h('span', { class: 'ui-member__cap' }, `換出後 ${from} 剩餘流水要求 ${UI.money.format(q.srcRequired, from)};${to} 新增流水要求 ${UI.money.format(q.addRequired, to)}`)] : []));
+        h('span', { class: 'ui-member__cap' }, UI.t('exchange.max', '可換出 {amount}', { amount: UI.money.format(UI.state.wallets[from].cash, from) })),
+        h('strong', { class: 'num' }, UI.t('exchange.got', '預估收到 {amount}', { amount: UI.money.format(q.got, to) })),
+        ...(n > 0 && from !== to ? [h('span', { class: 'ui-member__cap' }, UI.t('exchange.after', '換出後 {from} 剩餘流水要求 {srcRequired};{to} 新增流水要求 {addRequired}', { from, srcRequired: UI.money.format(q.srcRequired, from), to, addRequired: UI.money.format(q.addRequired, to) }))] : []));
     }
     function submit(e) {
       e.preventDefault();
       const n = calc(), w = UI.state.wallets[from];
-      if (from === to) { amt.setError('請選擇不同的幣種'); return; }
-      if (!n) { amt.setError('請輸入大於 0 的數量'); return; }
-      if (n > w.cash) { amt.setError('超過可換出的真實餘額'); return; }
+      if (from === to) { amt.setError(UI.t('exchange.err.same', '請選擇不同的幣種')); return; }
+      if (!n) { amt.setError(UI.t('exchange.err.min', '請輸入大於 0 的數量')); return; }
+      if (n > w.cash) { amt.setError(UI.t('exchange.err.max', '超過可換出的真實餘額')); return; }
       amt.setError('');
       const q = quote(from, to, n), t = UI.state.wallets[to];
       w.cash -= n; w.turnover_required = q.srcRequired;
       t.cash += q.got; t.turnover_required += q.addRequired;
-      Features.emitWalletChange(); UI.toast(`已換匯:${UI.money.format(n, from)} → ${to}`); if (onDone) onDone();
+      Features.emitWalletChange(); UI.toast(UI.t('exchange.done', '已換匯:{amount} → {to}', { amount: UI.money.format(n, from), to })); if (onDone) onDone();
     }
     const form = h('form', { class: 'exchange-form', novalidate: true, onSubmit: submit }, fromSel, toSel, amt, preview,
-      h('p', { class: 'auth-note' }, '只能換出真實餘額,彩金不可換匯。換入的金額視同存款,換入的錢包需完成 1 倍流水才可出金;換出後剩餘的錢包只保留剩餘餘額對應的流水要求。'),
-      UI.button({ label: '確認換匯', type: 'submit', size: 'lg', full: true }));
+      h('p', { class: 'auth-note' }, UI.t('exchange.note', '只能換出真實餘額,彩金不可換匯。換入的金額視同存款,換入的錢包需完成 1 倍流水才可出金;換出後剩餘的錢包只保留剩餘餘額對應的流水要求。')),
+      UI.button({ label: UI.t('exchange.confirm', '確認換匯'), type: 'submit', size: 'lg', full: true }));
     paint();
     return form;
   };

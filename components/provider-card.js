@@ -6,9 +6,9 @@
     const fallback = () => { art.classList.add('is-fallback'); art.replaceChildren(UI.h('span', { class: 'ui-provider__fb' }, String(name))); };
     if (image) art.append(UI.h('img', { src: image, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', onError: fallback }));
     else fallback();
-    return UI.h('a', { class: 'ui-provider', href, 'aria-label': `${name},${count} 款` },
+    return UI.h('a', { class: 'ui-provider', href, 'aria-label': UI.t('provider.aria', '{name},{count} 款', { name, count }) },
       art,
       UI.h('span', { class: 'ui-provider__name' }, String(name)),
-      UI.h('span', { class: 'ui-provider__count' }, `${count} 款`));
+      UI.h('span', { class: 'ui-provider__count' }, UI.t('provider.count', '{count} 款', { count })));
   };
 })();

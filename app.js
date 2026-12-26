@@ -13,7 +13,7 @@
   document.documentElement.dataset.theme = theme;
 
   Features.theme = () => theme;
-  Features.themeLabel = () => (theme === 'dark' ? '切換為淺色' : '切換為深色');
+  Features.themeLabel = () => (theme === 'dark' ? UI.t('theme.aria.tolight', '切換為淺色') : UI.t('theme.aria.todark', '切換為深色'));
   Features.toggleTheme = function () {
     theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
@@ -37,7 +37,7 @@
   sidebar.addEventListener('focusout', (e) => { if (e.relatedTarget && sidebar.contains(e.relatedTarget)) return; keyFocus = false; applySide(); });
 
   /* 頂部列搜尋(PC):Enter 去搜尋頁並帶關鍵字(REQ-0019 R-17) */
-  const searchBox = UI.input({ label: '搜尋遊戲', hideLabel: true, icon: 'search', placeholder: '搜尋遊戲名稱' });
+  const searchBox = UI.input({ label: UI.t('search.label', '搜尋遊戲'), hideLabel: true, icon: 'search', placeholder: UI.t('search.placeholder', '搜尋遊戲名稱') });
   searchBox.classList.add('topbar__search');
   searchBox.querySelector('.ui-input__field').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
@@ -46,21 +46,22 @@
 
   /* 頂部列:Logo / 錢包、存款、獎勵(會員)或登入註冊(訪客)/ 通知中心 */
   const actions = h('div', { class: 'topbar__actions' });
+  const logo = UI.logo({ variant: 'top' }); /* 無障礙名稱隨語言更新(onChange 內 setAttribute) */
   const topbar = h('header', { class: 'topbar' },
-    UI.logo({ variant: 'top' }), searchBox,
+    logo, searchBox,
     h('div', { class: 'topbar__spacer' }), actions);
   /* 獎勵入口:只建立一次(R-09),重畫頂部列時沿用同一顆,只更新數量與輔助名稱;aria-expanded 由 features/rewards.js 開關面板時維護 */
-  const rewardBtn = UI.button({ icon: 'medal', variant: 'ghost', ariaLabel: '獎勵', onClick: () => Features.openRewards() });
+  const rewardBtn = UI.button({ icon: 'medal', variant: 'ghost', ariaLabel: UI.t('reward.label', '獎勵'), onClick: () => Features.openRewards() });
   rewardBtn.setAttribute('aria-expanded', 'false');
   Features.rewardEntry = rewardBtn;
   function paintRewardEntry() {
     const n = UI.rewards.pendingCount(); /* 可領取筆數 + 今天還沒簽到 */
     UI.button.setCount(rewardBtn, UI.vip.claimBadge(n));
-    rewardBtn.setAttribute('aria-label', n ? `獎勵,${n} 項待處理` : '獎勵');
+    rewardBtn.setAttribute('aria-label', n ? UI.t('reward.pending', '獎勵,{n} 項待處理', { n }) : UI.t('reward.label', '獎勵'));
     return rewardBtn;
   }
   /* 個人中心圖示(只有桌面,assets/base.css):只建立一次(R-05),重畫頂部列時沿用同一顆,目前頁標示(data-nav=top-me)才不會消失;訪客點了先登入、登入成功才進個人中心(R-13) */
-  const meBtn = UI.button({ icon: 'user', variant: 'ghost', ariaLabel: '個人中心', onClick: () => Features.requireLogin(() => { location.hash = '#/me'; }) });
+  const meBtn = UI.button({ icon: 'user', variant: 'ghost', ariaLabel: UI.t('nav.profile', '個人中心'), onClick: () => Features.requireLogin(() => { location.hash = '#/me'; }) });
   meBtn.classList.add('topbar__me'); meBtn.setAttribute('data-nav', 'top-me');
   /* 錢包標籤的幣種清單(REQ-0023):點清單的幣種切換後頂部列會重畫(錢包標籤是新的節點);旗標讓新標籤一開始就是「已收起」,並把焦點放回新標籤(展開邏輯在 components/wallet-chip.js) */
   let keepMenuClosed = false;
@@ -71,29 +72,32 @@
   function paintTop() {
     const s = UI.state;
     const menuClosed = keepMenuClosed; keepMenuClosed = false;
-    const bell = UI.button({ icon: 'bell', variant: 'ghost', ariaLabel: '通知中心', dot: Features.hasUnread(), onClick: () => Features.openNotifications(paintTop) });
+    const bell = UI.button({ icon: 'bell', variant: 'ghost', ariaLabel: UI.t('topbar.bell', '通知中心'), dot: Features.hasUnread(), onClick: () => Features.openNotifications(paintTop) });
     /* 順序:會員 錢包、獎勵、個人中心、通知中心;訪客 登入、註冊、通知中心(個人中心圖示訪客不放進頂部列,通知中心永遠在最右) */
     actions.replaceChildren(...(s.loggedIn
       ? [UI.walletChip({ amount: s.wallets[s.currency]?.cash ?? 0, code: s.currency, onClick: () => Features.openWalletEntry(), onDeposit: () => Features.openWallet('deposit'),
         menu: Features.walletRows({ onSelect: pickCurrency }), menuClosed }), paintRewardEntry(), meBtn, bell]
-      : [UI.button({ label: '登入', variant: 'secondary', size: 'sm', onClick: () => Features.openAuth('login') }),
-        UI.button({ label: '註冊', size: 'sm', onClick: () => Features.openAuth('register') }), bell]));
+      : [UI.button({ label: UI.t('auth.login', '登入'), variant: 'secondary', size: 'sm', onClick: () => Features.openAuth('login') }),
+        UI.button({ label: UI.t('auth.register', '註冊'), size: 'sm', onClick: () => Features.openAuth('register') }), bell]));
   }
 
   /* 手機底部導航 */
-  const bottom = h('nav', { class: 'bottomnav', 'aria-label': '手機導覽' },
-    UI.navItem({ key: 'menu', label: '選單', icon: 'menu', variant: 'stack', onClick: Features.openMenu }),
-    UI.navItem({ key: 'games', label: '娛樂城', icon: 'grid', href: '#/games', variant: 'stack' }),
-    UI.navItem({ key: 'cat-sports', label: '體育', icon: 'sports', href: '#/games?group=sports', variant: 'stack' }),
-    UI.navItem({ key: 'promos', label: '活動', icon: 'gift', href: '#/promos', variant: 'stack' }),
-    UI.navItem({ key: 'me', label: '個人中心', icon: 'user', href: '#/me', variant: 'stack',
+  /* 5 項的內容用函式產生:切換語言時只換 bottom 的子節點(REQ-0046) */
+  const bottomItems = () => [
+    UI.navItem({ key: 'menu', label: UI.t('nav.menu', '選單'), icon: 'menu', variant: 'stack', onClick: Features.openMenu }),
+    UI.navItem({ key: 'games', label: UI.t('nav.casino', '娛樂城'), icon: 'grid', href: '#/games', variant: 'stack' }),
+    UI.navItem({ key: 'cat-sports', label: UI.t('nav.sports', '體育'), icon: 'sports', href: '#/games?group=sports', variant: 'stack' }),
+    UI.navItem({ key: 'promos', label: UI.t('nav.promos', '活動'), icon: 'gift', href: '#/promos', variant: 'stack' }),
+    UI.navItem({ key: 'me', label: UI.t('nav.profile', '個人中心'), icon: 'user', href: '#/me', variant: 'stack',
       /* 訪客不換頁,直接開登入視窗(R-13);登入成功才進個人中心 */
-      onClick: (e) => { if (!UI.state.loggedIn) { e.preventDefault(); Features.requireLogin(() => { location.hash = '#/me'; }); } } }));
+      onClick: (e) => { if (!UI.state.loggedIn) { e.preventDefault(); Features.requireLogin(() => { location.hash = '#/me'; }); } } })];
+  const bottom = h('nav', { class: 'bottomnav', 'aria-label': UI.t('nav.mobile.aria', '手機導覽') }, ...bottomItems());
 
   const view = h('main', { class: 'view', id: 'view', tabindex: '-1' });
-  const scroller = h('div', { class: 'scroller', id: 'scroller' }, view, UI.footer()); /* 頁尾:所有頁面共用一個,只建立一次(REQ-0007) */
+  let footer = UI.footer(); /* 頁尾:所有頁面共用一個(REQ-0007);切換語言時重建並換掉舊的(REQ-0047),全站永遠只有一個 */
+  const scroller = h('div', { class: 'scroller', id: 'scroller' }, view, footer);
   /* 浮動按鈕群組:全站只有客服一顆;放在 .main 內、捲動區之後(手機才會落在底部導航上方),只建立一次、不跟登入狀態重畫 */
-  const floating = UI.fabGroup([{ label: '客服', icon: 'headset', onClick: UI.soon('線上客服') }]);
+  const floating = UI.fabGroup([{ label: () => UI.t('fab.support', '客服'), icon: 'headset', onClick: UI.soon('線上客服') }]);
   app.append(topbar, sidebar, h('div', { class: 'main' }, scroller, floating), bottom);
 
   /* 路由 */
@@ -107,6 +111,23 @@
     if (trail[trail.length - 2] === here) trail.pop(); else trail.push(here);
     UI.navDepth = trail.length;
   }
+  /* 路由標題 → 譯文(REQ-0047 FP-05):route() 內的 title 賦值維持字面量,只在設定 document.title 時換;值是函式,切換語言後才取當下語言 */
+  const TITLES = {
+    '首頁': () => UI.t('route.home', '首頁'),
+    '搜尋遊戲': () => UI.t('search.label', '搜尋遊戲'),
+    '遊戲介紹': () => UI.t('route.game', '遊戲介紹'),
+    '活動中心': () => UI.t('nav.promocenter', '活動中心'),
+    '活動詳情': () => UI.t('route.promodetail', '活動詳情'),
+    '供應商': () => UI.t('nav.providers', '供應商'),
+    '最新消息': () => UI.t('nav.news', '最新消息'),
+    '我的錢包': () => UI.t('route.wallet', '我的錢包'),
+    '代理計畫': () => UI.t('nav.agent', '代理計畫'),
+    'VIP 俱樂部': () => UI.t('nav.vip', 'VIP 俱樂部'),
+    '個人中心': () => UI.t('nav.profile', '個人中心'),
+    '身分驗證': () => UI.t('route.kyc', '身分驗證'),
+    '設定': () => UI.t('route.settings', '設定'),
+    '品牌簡介': () => UI.t('route.about', '品牌簡介'),
+  };
   function route() {
     track();
     const [path, qs] = (location.hash.slice(1) || '/home').split('?');
@@ -126,11 +147,11 @@
     else if (path === '/kyc') { page = Pages.kyc(); title = '身分驗證'; }
     else if (path === '/settings') { page = Pages.settings(); title = '設定'; }
     else if (path === '/about') { page = Pages.about(); title = '品牌簡介'; }
-    else if (path.startsWith('/doc/')) { let code = path.split('/')[2] || ''; try { code = decodeURIComponent(code); } catch (e) { /* 無效編碼:當作找不到 */ } const d = (MOCK.docs || []).find((x) => x.doc_id === code); page = Pages.doc(code); title = d ? d.title : '文件'; }
+    else if (path.startsWith('/doc/')) { let code = path.split('/')[2] || ''; try { code = decodeURIComponent(code); } catch (e) { /* 無效編碼:當作找不到 */ } const d = (MOCK.docs || []).find((x) => x.doc_id === code); page = Pages.doc(code); title = d ? UI.td(d.title) : UI.t('route.doc', '文件'); }
     else if (path === '/tokens') { page = Pages.tokens(); title = 'Token 與元件'; }
     else { page = Pages.home(); }
     view.replaceChildren(page);
-    document.title = `${title}｜${MOCK.tenant.brand_name}`;
+    document.title = `${(Object.prototype.hasOwnProperty.call(TITLES, title) ? TITLES[title]() : title)}｜${MOCK.tenant.brand_name}`; /* 對照表沒有的(遊戲名稱、文件標題、Token 與元件)原樣輸出 */
     paintNav();
     applySide();
     scroller.scrollTop = 0;
@@ -142,6 +163,33 @@
     const drawer = document.querySelector('.ui-modal--left'); if (drawer) UI.setNavActive(drawer, a.h5);
   }
   UI.refreshNav = paintNav;
+  /* 語言變更(REQ-0046):就地重畫,不重新整理頁面。保留 sidebar、bottom 兩個外層節點(事件已綁在上面),只換子節點;重建側導航、底部導航、頂部列、目前頁面,route() 會重算 document.title 與目前頁標示。
+     登入狀態、路由、深淺色、.app 的 data-collapsed / data-peek、主內容與側導航清單的捲動位置都保留。
+     REQ-0047 再補:頁尾重建並換掉舊的(只留一個);搜尋框不重建,只改隱藏標籤與提示文字(輸入中的文字與焦點保留);會員鈕、Logo、兩個導航外層的無障礙名稱 setAttribute;浮動按鈕由 components/fab.js 自己訂閱重畫 */
+  /* 主內容捲動位置:html lang 改變會先讓版面重排(例如泰語行高),瀏覽器的捲動錨定可能在通知之前就改了 scrollTop,所以用 scroll 事件記下重排前的值 */
+  let lastTop = 0;
+  scroller.addEventListener('scroll', () => { lastTop = scroller.scrollTop; });
+  UI.i18n.onChange(() => {
+    const sideScroll = sidebar.querySelector('.side-scroll'), sideTop = sideScroll ? sideScroll.scrollTop : 0, top = lastTop;
+    const keep = { collapsed: app.dataset.collapsed, peek: app.dataset.peek };
+    const ae = document.activeElement;
+    const focusIn = (root) => ae && root.contains(ae) ? [...root.querySelectorAll('a, button')].indexOf(ae) : -1;
+    const fSide = focusIn(sidebar), fBottom = focusIn(bottom);
+    sidebar.replaceChildren(...UI.sideNav().childNodes);
+    bottom.replaceChildren(...bottomItems());
+    sidebar.setAttribute('aria-label', UI.t('side.aria', '主要導覽')); bottom.setAttribute('aria-label', UI.t('nav.mobile.aria', '手機導覽'));
+    meBtn.setAttribute('aria-label', UI.t('nav.profile', '個人中心')); logo.setAttribute('aria-label', UI.t('logo.aria', '返回首頁'));
+    const srLabel = searchBox.querySelector('.sr-only'); if (srLabel) srLabel.textContent = UI.t('search.label', '搜尋遊戲');
+    searchBox.querySelector('.ui-input__field').setAttribute('placeholder', UI.t('search.placeholder', '搜尋遊戲名稱'));
+    const oldFooter = footer; footer = UI.footer(); scroller.replaceChild(footer, oldFooter);
+    paintTop(); route();
+    const newScroll = sidebar.querySelector('.side-scroll'); if (newScroll) newScroll.scrollTop = sideTop;
+    scroller.scrollTop = top;
+    app.dataset.collapsed = keep.collapsed; app.dataset.peek = keep.peek;
+    /* 焦點:原本在側導航或底部導航裡的,回到新節點的同一個位置(側導航的語言鈕還在原處) */
+    const refocus = (root, i) => { const el = i >= 0 ? root.querySelectorAll('a, button')[i] : null; if (el) el.focus(); };
+    refocus(sidebar, fSide); refocus(bottom, fBottom);
+  });
   /* 鎖定縮放:iOS Safari 會忽略 user-scalable=no,另外擋掉雙指與雙擊縮放手勢 */
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
   window.addEventListener('hashchange', route);

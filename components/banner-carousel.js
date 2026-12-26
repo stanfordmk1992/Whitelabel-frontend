@@ -4,11 +4,11 @@
   UI.bannerCarousel = function (items, { interval = 3000 } = {}) {
     let i = 0, timer = null, startX = null;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const slides = items.map((it, n) => UI.h('a', { class: 'ui-banner__slide', href: it.href || '#/promos', role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${n + 1} / ${items.length}:${it.title}` },
-      UI.promoArt({ kind: 'banner', src: it.image_url, tone: it.text_tone, kicker: it.kicker, title: it.title, cta: it.cta_label })));
+    const slides = items.map((it, n) => UI.h('a', { class: 'ui-banner__slide', href: it.href || '#/promos', role: 'group', 'aria-roledescription': 'slide', 'aria-label': `${n + 1} / ${items.length}:${UI.td(it.title)}` },
+      UI.promoArt({ kind: 'banner', src: it.image_url, tone: it.text_tone, kicker: UI.td(it.kicker), title: UI.td(it.title), cta: UI.td(it.cta_label) })));
     const track = UI.h('div', { class: 'ui-banner__track' }, slides);
-    const dots = items.map((it, n) => UI.h('button', { class: 'ui-banner__dot', type: 'button', 'aria-label': `第 ${n + 1} 張`, onClick: () => go(n, true) }));
-    const root = UI.h('section', { class: 'ui-banner', 'aria-roledescription': 'carousel', 'aria-label': '主視覺活動輪播', tabindex: '0' },
+    const dots = items.map((it, n) => UI.h('button', { class: 'ui-banner__dot', type: 'button', 'aria-label': UI.t('banner.dot.aria', '第 {n} 張', { n: n + 1 }), onClick: () => go(n, true) }));
+    const root = UI.h('section', { class: 'ui-banner', 'aria-roledescription': 'carousel', 'aria-label': UI.t('banner.aria', '主視覺活動輪播'), tabindex: '0' },
       track,
       UI.h('div', { class: 'ui-banner__dots' }, dots));
 

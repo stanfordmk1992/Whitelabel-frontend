@@ -9,3 +9,6 @@ a.ui-li:hover, button.ui-li:hover { background: var(--glass-raised); }
 .ui-li__meta { flex: none; font-size: var(--fs-12); color: var(--text-muted); }
 .ui-li.is-unread .ui-li__title::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--danger); }
 .ui-li > .ui-icon:last-child { flex: none; color: var(--text-muted); }
+/* 目前(REQ-0046,語言選單):底色與字色比照導覽項的目前狀態;右側勾選用連結色 */
+.ui-li.is-active, a.ui-li.is-active:hover, button.ui-li.is-active:hover { background: var(--active-bg); color: var(--active-text); }
+.ui-li.is-active > .ui-icon:last-child { color: var(--text-link); }

@@ -3,6 +3,8 @@
 .side-foot { border-top-color: var(--glass-border); }
 /* 底部兩顆按鈕:等寬、合起來填滿(R-10);收合時上下排、只有圖示 */
 .ui-sidetools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.ui-sidetools .ui-btn { min-width: 0; height: 44px; padding: 0 var(--space-2); }
+.ui-sidetools .ui-btn { min-width: 0; height: 44px; padding: 0 var(--space-1); } /* 左右內距 8 → 4(REQ-0047 FP-09):內容置中,外框、圖示與文字間距不變,文字多 8px 空間 */
 .app[data-collapsed="true"] .sidebar .ui-sidetools { grid-template-columns: minmax(0, 1fr); }
 .app[data-collapsed="true"] .sidebar .ui-sidetools .ui-btn span { display: none; }
+/* 底部工具鈕的文字(REQ-0047 FP-09):單行、放不下加省略號(完整文字在 title) */
+.ui-sidetools .ui-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

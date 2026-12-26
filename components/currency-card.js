@@ -5,7 +5,7 @@
   UI.currencyCard = function ({ code, amount = 0, current = false, note, actions } = {}) {
     const acts = [].concat(actions || []).filter((n) => n);
     return UI.h('article', { class: `ui-curcard${current ? ' is-current' : ''}` },
-      UI.h('header', { class: 'ui-curcard__head' }, UI.h('strong', null, code), current ? UI.badge({ label: '當前', tone: 'brand' }) : null),
+      UI.h('header', { class: 'ui-curcard__head' }, UI.h('strong', null, code), current ? UI.badge({ label: UI.t('cur.current', '當前'), tone: 'brand' }) : null),
       UI.h('div', { class: 'ui-curcard__amt num' }, UI.money.format(amount, code)),
       note ? UI.h('p', { class: 'ui-curcard__note' }, note) : null,
       acts.length ? UI.h('div', { class: 'ui-curcard__acts' }, acts) : null);

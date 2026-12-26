@@ -3,7 +3,7 @@
   UI.button = function ({ label, variant = 'primary', size = 'md', icon, href, onClick, type = 'button', full = false, disabled = false, ariaLabel, dot = false, count } = {}) {
     const cls = `ui-btn ui-btn--${variant} ui-btn--${size}${full ? ' ui-btn--full' : ''}${label ? '' : ' ui-btn--icon'}${dot ? ' ui-btn--dot' : ''}${count ? ' ui-btn--count' : ''}`;
     return UI.h(href ? 'a' : 'button', {
-      class: cls, href, type: href ? null : type, disabled: disabled && !href, 'aria-label': ariaLabel || (label ? null : '按鈕'), onClick,
+      class: cls, href, type: href ? null : type, disabled: disabled && !href, 'aria-label': ariaLabel || (label ? null : UI.t('button.default.aria', '按鈕')), onClick,
     }, icon ? UI.icon(icon, size === 'sm' ? 16 : 18) : null, label ? UI.h('span', null, label) : null, count ? UI.h('span', { class: 'ui-btn__count', 'aria-hidden': 'true' }, count) : null);
   };
   /* 就地更新按鈕的數量標記(入口按鈕只建立一次,之後只改數字):空字串或不給 → 移除標記 */

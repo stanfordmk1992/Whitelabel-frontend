@@ -13,14 +13,14 @@ window.Features = window.Features || {};
     Features.requireLogin(() => {
       const res = UI.rewards.claim(r.content_id);
       if (!res.count) return; /* 已經不是可領取:不入帳、不提示 */
-      Features.emitWalletChange(); UI.toast(`已領取 ${UI.money.format(r.amount, r.currency_code)},入帳真實錢包`);
+      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimed', '已領取 {amount},入帳真實錢包', { amount: UI.money.format(r.amount, r.currency_code) }));
     });
   }
   function claimAll() {
     Features.requireLogin(() => {
       const res = UI.rewards.claimAll();
       if (!res.count) return;
-      Features.emitWalletChange(); UI.toast(`已領取 ${res.count} 筆共 ${UI.money.number(res.total, 'USDT')} USDT,入帳真實錢包`);
+      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimedall', '已領取 {count} 筆共 {total} USDT,入帳真實錢包', { count: res.count, total: UI.money.number(res.total, 'USDT') }));
     });
   }
   /* 簽到:不入帳、不改餘額;成功才發通知(領取也走同一條通知,抽屜與頂部列入口都靠它重畫)並提示 */
@@ -28,13 +28,13 @@ window.Features = window.Features || {};
     Features.requireLogin(() => {
       const res = UI.rewards.checkin();
       if (!res.done) return;
-      Features.emitWalletChange(); UI.toast('簽到完成');
+      Features.emitWalletChange(); UI.toast(UI.t('rewards.checkin.done', '簽到完成'));
     });
   }
 
   function rowNode(r) {
-    if (r.kind === 'claim') return UI.taskRow({ icon: 'gift', title: r.title, desc: r.desc, meta: r.meta, action: { label: '領取', onClick: () => claimOne(r) } });
-    if (r.kind === 'checkin') return UI.taskRow({ icon: 'calendar', title: r.title, desc: r.desc, action: { label: r.done ? '今日已簽到' : '簽到', disabled: r.done, onClick: checkin } });
+    if (r.kind === 'claim') return UI.taskRow({ icon: 'gift', title: r.title, desc: r.desc, meta: r.meta, action: { label: UI.t('rewards.claim', '領取'), onClick: () => claimOne(r) } });
+    if (r.kind === 'checkin') return UI.taskRow({ icon: 'calendar', title: r.title, desc: r.desc, action: { label: r.done ? UI.t('rewards.checkedin', '今日已簽到') : UI.t('vip.card.checkin', '簽到'), disabled: r.done, onClick: checkin } });
     if (r.kind === 'vip_progress') return UI.taskRow({ icon: 'gift', title: r.title, progress: { percent: r.percent, label: r.desc, text: r.text } });
     /* promo_progress:整列是連結,進該活動詳情頁前先關閉抽屜 */
     return UI.taskRow({ icon: 'gift', title: r.title, progress: { percent: r.percent, label: r.desc, text: r.text }, href: r.href, onClick: () => current && current.close() });
@@ -44,7 +44,7 @@ window.Features = window.Features || {};
   function allButton() {
     const claimable = UI.rewards.rows().filter((r) => r.kind === 'claim');
     const total = claimable.reduce((s, r) => s + r.amount, 0);
-    const o = { label: claimable.length ? `全部領取 ${UI.money.number(total, 'USDT')} USDT` : '全部領取', disabled: !claimable.length, onClick: claimAll };
+    const o = { label: claimable.length ? UI.t('rewards.claimall.amount', '全部領取 {amount} USDT', { amount: UI.money.number(total, 'USDT') }) : UI.t('rewards.claimall', '全部領取'), disabled: !claimable.length, onClick: claimAll };
     return UI.button({ ...o, variant: 'secondary', size: 'sm' });
   }
 
@@ -52,7 +52,7 @@ window.Features = window.Features || {};
     Features.requireLogin(() => {
       if (current) return; /* 已經開著:不開第二個 */
       const btn = entry();
-      const m = UI.modal({ title: '獎勵', side: 'top', pc: 'center', body: listNode(), headActions: [allButton()], onClose: () => {
+      const m = UI.modal({ title: UI.t('reward.label', '獎勵'), side: 'top', pc: 'center', body: listNode(), headActions: [allButton()], onClose: () => {
         current = null;
         if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); } /* 不論有沒有領取,關閉後焦點回到入口 */
       } });

@@ -1,6 +1,9 @@
-.ui-logo { display: flex; align-items: center; gap: var(--space-3); font-weight: 700; white-space: nowrap; }
-.ui-logo svg { flex: none; }
-.ui-logo--top { gap: var(--space-2); }
+.ui-logo { display: flex; align-items: center; }
+/* REQ-0045:圖高 36px、寬度自動(只做等比縮放,不裁切、不變形;不用 object-fit) */
+.ui-logo__img { display: block; flex: none; height: 36px; width: auto; max-width: none; }
 /* REQ-0026:桌面的 Logo 區與展開的側導航同寬(右緣對齊 --sidebar-w;扣掉頂部列左側留白),側導航收合或浮出都不影響 */
 @media (min-width: 960px) { .ui-logo--top { flex: none; width: calc(var(--sidebar-w) - var(--space-4)); } }
-@media (max-width: 479px) { .ui-logo--top .ui-logo__name { display: none; } }
+/* REQ-0051:手機版圖高隨螢幕寬等比放到放得下的最大值。圖寬=圖高×1360/390;總寬=圖寬+271px(右側錢包標籤、按鈕與留白)≤100vw,下限 16px、上限 40px */
+@media (max-width: 959px) { .ui-logo__img { height: clamp(16px, calc((100vw - 271px) * 390 / 1360), 40px); } }
+/* REQ-0051:寬 401 以上錢包標籤多顯示幣種圖示(多 32px,見 wallet-chip.css 的 400px 斷點),右側保留寬改 303px,會員頂部列才不溢出 */
+@media (min-width: 401px) and (max-width: 959px) { .ui-logo__img { height: clamp(16px, calc((100vw - 303px) * 390 / 1360), 40px); } }

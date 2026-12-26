@@ -9,7 +9,8 @@
 (function () {
   UI.modal = function ({ title, body, actions = [], onClose, side, head = true, pc, headActions } = {}) {
     const prev = document.activeElement;
-    const closeBtn = head ? UI.button({ icon: 'close', variant: 'ghost', size: 'sm', ariaLabel: '關閉', onClick: close }) : null;
+    const closeBtn = head ? UI.button({ icon: 'close', variant: 'ghost', size: 'sm', ariaLabel: UI.t('modal.close', '關閉'), onClick: close }) : null;
+    if (closeBtn) closeBtn.className += ' ui-modal__close'; /* 樣式用類別選取,不靠中文無障礙名稱(REQ-0047 FP-08);不用 classList.add:既有測試的假 DOM 沒有 */
     const headActs = [].concat(headActions || []).filter((n) => n);
     const dialog = UI.h('div', { class: 'ui-modal__dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: '-1' },
       head ? UI.h('div', { class: 'ui-modal__head' }, UI.h('h2', { class: 'ui-modal__title' }, title),

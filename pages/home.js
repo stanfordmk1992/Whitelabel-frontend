@@ -11,9 +11,9 @@ window.Pages = window.Pages || {};
       /* 活動與 Banner 一律經 UI.promos(發布狀態與 VIP 門檻只有一份判定,REQ-0028);清單是空的就整區不畫,不把空陣列交給輪播 */
       if (r.kind === 'banner') { const items = UI.promos.banners('home.banner'); return items.length ? [UI.bannerCarousel(items)] : []; }
       if (r.kind === 'catgrid') return [UI.catGrid({ items: UI.lobby.gridItems() })];
-      if (r.kind === 'promos') { const items = UI.promos.list(); return items.length ? [UI.rail({ title: '進行中活動', linkLabel: '全部活動', href: '#/promos', variant: 'promo', items: items.map((p) => UI.promoCard(p)) })] : []; }
+      if (r.kind === 'promos') { const items = UI.promos.list(); return items.length ? [UI.rail({ title: UI.t('home.promos.title', '進行中活動'), linkLabel: UI.t('home.promos.all', '全部活動'), href: '#/promos', variant: 'promo', items: items.map((p) => UI.promoCard(p)) })] : []; }
       if (r.kind === 'wins') return [UI.winTable()];
-      return [UI.rail({ title: r.title, icon: r.icon, linkLabel: r.linkLabel, href: r.href, items: tiles(r.games, r.hideTag), more: r.more ? { href: r.more, label: '更多' } : undefined })];
+      return [UI.rail({ title: r.title, icon: r.icon, linkLabel: r.linkLabel, href: r.href, items: tiles(r.games, r.hideTag), more: r.more ? { href: r.more, label: UI.t('rail.more', '更多') } : undefined })];
     });
     return UI.h('div', { class: 'page page--home' }, parts);
   };

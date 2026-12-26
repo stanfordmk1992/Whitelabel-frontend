@@ -1,6 +1,7 @@
 /* 工具:Vip — VIP 等級的計算與格式化(純函式,只算不畫;唯一例外:領取 claim / claimAll 會改獎勵狀態與錢包餘額,見 REQ-0004)。等級與設定讀自 MOCK.vipLevels、MOCK.vipConfig:
    每次呼叫才讀、不在載入時快取,等級數與數值全由資料決定,程式不寫死任何等級數或門檻。
    與時間有關的函式一律以參數接收「現在時間」,時間都以裝置當地時間計(不帶時區)。
+   載入順序:dom.js(UI.t)、data/mock.js 之後;所有要顯示的文字都在函式內才取(不在載入時求值),切換語言後下一次呼叫就是新語言。
    經驗規則見 specs/REQ-0003.md 第 9 章 R-01~R-11。 */
 (function () {
   window.UI = window.UI || {};
@@ -49,19 +50,19 @@
   };
 
   /* R-09:與上一級相比有變動的項目(保級線與換算後的點數不比較);最低級為起始等級 */
-  const DIFF_FIELDS = [
-    { key: 'exp_need', label: '升到本級所需經驗', fmt: fmtExp },
-    { key: 'turnover_rate', label: '流水倍率', fmt: fmtRate },
-    { key: 'promo_turnover_rate', label: '活動流水倍率', fmt: fmtRate },
-    { key: 'promo_join_pct', label: '參加活動百分比', fmt: fmtPct },
-    { key: 'checkin_pct', label: '簽到百分比', fmt: fmtPct },
-    { key: 'invite_pct', label: '邀請百分比', fmt: fmtPct },
+  const diffFields = () => [
+    { key: 'exp_need', label: UI.t('vip.card.expneed', '升到本級所需經驗'), fmt: fmtExp },
+    { key: 'turnover_rate', label: UI.t('vip.diff.turnover', '流水倍率'), fmt: fmtRate },
+    { key: 'promo_turnover_rate', label: UI.t('vip.diff.promoturnover', '活動流水倍率'), fmt: fmtRate },
+    { key: 'promo_join_pct', label: UI.t('vip.diff.join', '參加活動百分比'), fmt: fmtPct },
+    { key: 'checkin_pct', label: UI.t('vip.diff.checkin', '簽到百分比'), fmt: fmtPct },
+    { key: 'invite_pct', label: UI.t('vip.diff.invite', '邀請百分比'), fmt: fmtPct },
   ];
   const diff = (no) => {
     const i = idx(no); if (i < 0) return null;
     if (i === 0) return { start: true, items: [] };
     const cur = levels()[i], prev = levels()[i - 1];
-    return { start: false, items: DIFF_FIELDS.filter((f) => cur[f.key] !== prev[f.key])
+    return { start: false, items: diffFields().filter((f) => cur[f.key] !== prev[f.key])
       .map((f) => ({ key: f.key, label: f.label, from: f.fmt(prev[f.key]), to: f.fmt(cur[f.key]) })) };
   };
 
@@ -84,27 +85,34 @@
   /* 剩餘滿 24 小時顯示「剩餘 N 天」(N 無條件捨去);不足 24 小時顯示 HH:MM:SS */
   const formatRemain = (ms) => {
     const sec = Math.max(0, Math.floor(ms / 1000));
-    if (sec >= 86400) return `剩餘 ${Math.floor(sec / 86400)} 天`;
+    if (sec >= 86400) return UI.t('vip.remain', '剩餘 {days} 天', { days: Math.floor(sec / 86400) });
     const p = (n) => String(n).padStart(2, '0');
     return `${p(Math.floor(sec / 3600))}:${p(Math.floor(sec % 3600 / 60))}:${p(sec % 60)}`;
   };
 
+  /* 清單連接(不對外):兩兩用 list.join 接起來;空清單回空字串、單項回該項 */
+  const joinList = (arr) => arr.reduce((acc, x, i) => (i === 0 ? x : UI.t('list.join', '{a}、{b}', { a: acc, b: x })), '');
+
   /* FP-10:規則說明(字串陣列);比例、天數與邀請門檻全部帶入設定 */
   const rules = () => {
     const c = cfg(), lv = levels(), cur = c.base_currency || 'USDT';
-    const demote = (c.demote_keep_ratios || []).map((r, i, a) => `${i === 0 ? '第 1 次' : i === a.length - 1 ? `連續第 ${i + 1} 次起` : `連續第 ${i + 1} 次`}${r === 0 ? '歸零' : `保留 ${ratioPct(r)}`}`).join('、');
+    const demote = joinList((c.demote_keep_ratios || []).map((r, i, a) => UI.t('vip.rule.demote.item', '{when}{keep}', {
+      when: i === 0 ? UI.t('vip.rule.demote.first', '第 1 次') : i === a.length - 1 ? UI.t('vip.rule.demote.last', '連續第 {n} 次起', { n: i + 1 }) : UI.t('vip.rule.demote.mid', '連續第 {n} 次', { n: i + 1 }),
+      keep: r === 0 ? UI.t('vip.rule.demote.zero', '歸零') : UI.t('vip.rule.demote.keep', '保留 {ratio}', { ratio: ratioPct(r) }),
+    })));
     const streak = c.checkin_streak_bonus || [];
     const decay = c.settle_decay || 0;
     return [
-      `經驗來源:每 1 ${cur} 有效投注流水依各級「流水倍率」換算經驗;參加活動、簽到、邀請好友依各級卡片所列百分比,以升到下一級所需經驗為基數計算(最高級用本級所需經驗)。`,
-      streak.length ? `連續簽到滿 ${streak.map((b) => b.days).join('、')} 天,另得基數的 ${streak.map((b) => fmtPct(b.pct)).join('、')}。` : null,
-      `邀請好友:每位被邀請人只獎勵一次;被邀請人累積流水達 ${fmtExp(c.invite_valid_turnover)} ${cur}、累積充值達 ${fmtExp(c.invite_valid_deposit)} ${cur}(兩者都要達到)才算邀請成功,邀請人數沒有上限。`,
-      '升級:經驗滿即升級,超出的部分帶入新等級,可連升多級。',
-      `結算:每 ${periodDays(c.period_days)} 天結算一次(以會員自己的週期計),升級時重新起算一期。`,
-      `期滿達保級線(本級升級所需經驗的 ${ratioPct(c.keep_ratio)}):等級延續,${decay === 0 ? '經驗歸零' : `保留 ${ratioPct(decay)} 經驗`},下一期重新累積。`,
-      `期滿未達保級線:降一級,每次最多降一級;保留的經驗依連續降級次數遞減——${demote};保級成功或升級後,連續次數重新計算。降級後要回到原等級,須重新達到該等級的升級要求。`,
-      lv.length ? `${nameOf(lv[0])} 是最低等級,不會降級,沒有結算週期,經驗一直累積到升級。` : null,
-      `幣種:以 ${cur} 為基準,其他幣種依即時匯率換算為 ${cur} 後計算。`,
+      UI.t('vip.rule.source', '經驗來源:每 1 {cur} 有效投注流水依各級「流水倍率」換算經驗;參加活動、簽到、邀請好友依各級卡片所列百分比,以升到下一級所需經驗為基數計算(最高級用本級所需經驗)。', { cur }),
+      streak.length ? UI.t('vip.rule.streak', '連續簽到滿 {days} 天,另得基數的 {pcts}。', { days: joinList(streak.map((b) => b.days)), pcts: joinList(streak.map((b) => fmtPct(b.pct))) }) : null,
+      UI.t('vip.rule.invite', '邀請好友:每位被邀請人只獎勵一次;被邀請人累積流水達 {turnover} {cur}、累積充值達 {deposit} {cur}(兩者都要達到)才算邀請成功,邀請人數沒有上限。', { turnover: fmtExp(c.invite_valid_turnover), cur, deposit: fmtExp(c.invite_valid_deposit) }),
+      UI.t('vip.rule.upgrade', '升級:經驗滿即升級,超出的部分帶入新等級,可連升多級。'),
+      UI.t('vip.rule.settle', '結算:每 {days} 天結算一次(以會員自己的週期計),升級時重新起算一期。', { days: periodDays(c.period_days) }),
+      UI.t('vip.rule.keep', '期滿達保級線(本級升級所需經驗的 {ratio}):等級延續,{after},下一期重新累積。', { ratio: ratioPct(c.keep_ratio),
+        after: decay === 0 ? UI.t('vip.rule.keep.zero', '經驗歸零') : UI.t('vip.rule.keep.part', '保留 {ratio} 經驗', { ratio: ratioPct(decay) }) }),
+      UI.t('vip.rule.demote', '期滿未達保級線:降一級,每次最多降一級;保留的經驗依連續降級次數遞減——{list};保級成功或升級後,連續次數重新計算。降級後要回到原等級,須重新達到該等級的升級要求。', { list: demote }),
+      lv.length ? UI.t('vip.rule.lowest', '{name} 是最低等級,不會降級,沒有結算週期,經驗一直累積到升級。', { name: nameOf(lv[0]) }) : null,
+      UI.t('vip.rule.currency', '幣種:以 {cur} 為基準,其他幣種依即時匯率換算為 {cur} 後計算。', { cur }),
     ].filter(Boolean);
   };
 

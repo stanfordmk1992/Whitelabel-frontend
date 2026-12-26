@@ -128,3 +128,8 @@
   --cat-border: rgba(255, 255, 255, .16);
   --cat-img-shadow: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
 }
+/* 簡體中文(REQ-0046):字體堆疊最前面放簡體字體;設在 :root(html)上,body 與彈層都繼承 */
+:root:lang(zh-Hans) {
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC",
+    "Microsoft JhengHei", "Noto Sans Thai", "Be Vietnam Pro", sans-serif;
+}

@@ -9,13 +9,13 @@ Pages.providers = function (params) {
   function paint() {
     const list = UI.lobby.providerCards(cur);
     grid.replaceChildren(...(list.length ? list.map((p) => UI.providerCard({ name: p.provider_name, image: p.image_url, count: p.count, href: p.href }))
-      : [h('div', { class: 'lobby-empty' }, '這個分類目前沒有供應商。')]));
+      : [h('div', { class: 'lobby-empty' }, UI.t('providers.empty', '這個分類目前沒有供應商。'))]));
   }
   function sync() { try { history.replaceState(null, '', `#/providers?category=${encodeURIComponent(cur)}`); } catch (e) { /* 沙盒框架可能禁止,忽略 */ } }
-  const tabs = UI.tabs({ label: '遊戲大類', variant: 'pill', value: cur, items: cats.map((k) => ({ value: k.category, label: k.label, icon: k.icon })),
+  const tabs = UI.tabs({ label: UI.t('catgrid.aria', '遊戲大類'), variant: 'pill', value: cur, items: cats.map((k) => ({ value: k.category, label: UI.td(k.label), icon: k.icon })),
     onChange: (v) => { cur = v; sync(); paint(); } });
   paint(); setTimeout(sync, 0);
   return h('div', { class: 'page' },
-    h('header', null, h('h1', { class: 'page-title' }, '供應商')),
+    h('header', null, h('h1', { class: 'page-title' }, UI.t('nav.providers', '供應商'))),
     tabs, grid);
 };

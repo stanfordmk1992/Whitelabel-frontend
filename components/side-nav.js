@@ -4,13 +4,14 @@
 (function () {
   const instances = new Set();
   UI.sideTools = function () {
-    const theme = UI.button({ variant: 'secondary', label: '淺色', icon: 'sun', onClick: () => Features.toggleTheme() });
-    const lang = UI.button({ variant: 'secondary', label: '語言', icon: 'globe', ariaLabel: '語言', onClick: UI.soon('多語系切換') });
-    lang.title = '語言'; /* 收合時只剩圖示,靠 title 提示 */
+    const theme = UI.button({ variant: 'secondary', label: UI.t('theme.light', '淺色'), icon: 'sun', onClick: () => Features.toggleTheme() });
+    const langLabel = UI.t('lang.label', '語言');
+    const lang = UI.button({ variant: 'secondary', label: langLabel, icon: 'globe', ariaLabel: langLabel, onClick: () => Features.openLanguage() });
+    lang.title = langLabel; /* 收合時只剩圖示,靠 title 提示 */
     const root = UI.h('div', { class: 'ui-sidetools' }, theme, lang);
     /* 顯示的是「點了會切過去的模式」:目前深色顯示太陽與「淺色」,目前淺色顯示月亮與「深色」 */
     root.repaint = function () {
-      const dark = Features.theme() === 'dark', label = dark ? '淺色' : '深色';
+      const dark = Features.theme() === 'dark', label = dark ? UI.t('theme.light', '淺色') : UI.t('theme.dark', '深色');
       theme.replaceChildren(UI.icon(dark ? 'sun' : 'moon', 18), UI.h('span', null, label));
       theme.setAttribute('aria-label', Features.themeLabel()); theme.title = label;
     };
@@ -21,10 +22,10 @@
 
   UI.sideNav = function () {
     const { main } = UI.lobby.menuItems();
-    return UI.h('aside', { class: 'sidebar', 'aria-label': '主要導覽' },
+    return UI.h('aside', { class: 'sidebar', 'aria-label': UI.t('side.aria', '主要導覽') },
       UI.h('div', { class: 'side-scroll' },
         UI.catGrid({ items: UI.lobby.gridItems() }),
-        UI.h('nav', { class: 'side-nav', 'aria-label': '主選單' }, UI.navMenu(main))),
+        UI.h('nav', { class: 'side-nav', 'aria-label': UI.t('side.menu.aria', '主選單') }, UI.navMenu(main))),
       UI.h('div', { class: 'side-foot' }, UI.sideTools()));
   };
 })();

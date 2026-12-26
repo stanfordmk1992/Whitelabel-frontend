@@ -3,6 +3,6 @@
   background: var(--action-primary); color: var(--action-primary-text); cursor: pointer; box-shadow: var(--fab-shadow);
   transition: transform var(--dur-fast), background var(--dur-fast); }
 .ui-fab:hover { background: var(--action-primary-hover); } .ui-fab:active { transform: translateY(1px); }
-.ui-fab__label { font-size: 10px; font-weight: 700; line-height: 1; }
+.ui-fab__label { font-size: 10px; font-weight: 700; line-height: 1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0; margin: -2px 0; } /* REQ-0047 FP-09:單行、放不下加省略號(完整文字在 title);上下留 2px 讓泰文聲調符號不被切掉,負邊界抵銷、不改版面 */
 .ui-fab.has-dot::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--bg-base); }
 /* 手機與桌面都顯示(REQ-0018);群組由 app.js 放在 .main 內,手機落在底部導航上方、桌面落在內容區右下角 */

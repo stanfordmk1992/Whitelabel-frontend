@@ -1,7 +1,7 @@
 /* 示範資料(字段名稱對齊資料模型:content_id / slot_code / content_type / locale / publish_status / start_at / end_at
    / game_code / provider_code / category)。遊戲供應商含 PG Soft、Evolution 兩家真實廠商名稱(人工 2026-12-23 指示),其餘為虛構;不含任何帳號或金鑰。 */
 window.MOCK = {
-  tenant: { tenant_id: 'T-DEMO', brand_name: '示範站台', operator_name: '示範營運有限公司(示意)', market_profile: { min_age: 18, limit_policy: { withdraw_turnover_multiple: 1 }, notice: '未滿 18 歲禁止參與。請理性遊戲,量力而為。' } },
+  tenant: { tenant_id: 'T-DEMO', brand_name: 'Time Out', operator_name: '示範營運有限公司(示意)', market_profile: { min_age: 18, limit_policy: { withdraw_turnover_multiple: 1 }, notice: '未滿 18 歲禁止參與。請理性遊戲,量力而為。' } },
 
   /* 大類:排列順序即全站顯示順序(大類入口、大廳頁籤);group 分兩組,casino 娛樂城 / sports 體育(大廳「全部」只列 casino)。label 為短名 */
   categories: [

@@ -50,9 +50,9 @@
 @keyframes ui-slide-right { from { transform: translateX(100%); } to { transform: none; } }
 /* 置中彈窗(獎勵,搭配 side: 'top',REQ-0031):所有寬度都有標題列(標題在左、動作在右);手機維持頂部下展、不顯示關閉鈕(點外面或按 Esc 關閉),桌面顯示關閉鈕、對話框置中。
    蓋過 .ui-modal--top 既有規則的選擇器都是「遮罩加兩個類別」,不靠先後順序取勝 */
-.ui-modal--pc-center .ui-modal__head-acts [aria-label="關閉"] { display: none; }
+.ui-modal--pc-center .ui-modal__head-acts .ui-modal__close { display: none; }
 @media (min-width: 960px) {
-  .ui-modal.ui-modal--pc-center .ui-modal__head-acts [aria-label="關閉"] { display: inline-flex; }
+  .ui-modal.ui-modal--pc-center .ui-modal__head-acts .ui-modal__close { display: inline-flex; }
   .ui-modal.ui-modal--top.ui-modal--pc-center { align-items: center; justify-content: center; padding-right: 0; }
   .ui-modal.ui-modal--pc-center .ui-modal__dialog { border-width: 1px; border-radius: var(--radius-xl); animation: ui-pop var(--dur-base) var(--ease); }
 }

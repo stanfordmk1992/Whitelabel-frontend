@@ -12,7 +12,7 @@ window.Features = window.Features || {};
     if (level === 'none') return onPass && onPass();
     let passed = false, fails = 0, widget;
     const m = UI.modal({
-      title: '安全驗證', side: 'center',
+      title: UI.t('challenge.title', '安全驗證'), side: 'center',
       body: UI.h('div'),
       onClose: () => { if (widget && widget.destroy) widget.destroy(); if (!passed && onCancel) onCancel(); },
     });
@@ -20,7 +20,7 @@ window.Features = window.Features || {};
       level,
       onResult: ({ result, retry }) => {
         if (result === 'passed') { passed = true; m.close(); if (onPass) onPass(); }
-        else if (retry && ++fails >= 3) { m.close(); UI.toast('驗證失敗次數過多,請稍後再試'); }
+        else if (retry && ++fails >= 3) { m.close(); UI.toast(UI.t('challenge.toomany', '驗證失敗次數過多,請稍後再試')); }
       },
     });
     m.setBody(widget);

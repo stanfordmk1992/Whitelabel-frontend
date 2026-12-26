@@ -11,12 +11,12 @@
     const items = [].concat(menu || []).filter((n) => n);
     let hover = false, kbd = false, closed = !!menuClosed, open = false;
 
-    const wallet = UI.h('button', { class: 'ui-wallet', type: 'button', onClick: (e) => { dismiss(); if (onClick) onClick(e); }, 'aria-label': `錢包,${text}` },
+    const wallet = UI.h('button', { class: 'ui-wallet', type: 'button', onClick: (e) => { dismiss(); if (onClick) onClick(e); }, 'aria-label': UI.t('wallet.aria', '錢包,{amount}', { amount: text }) },
       UI.icon('wallet', 16), UI.h('span', { class: 'num' }, text));
-    const deposit = UI.h('button', { class: 'ui-wallet__deposit', type: 'button', onClick: (e) => { dismiss(); if (onDeposit) onDeposit(e); }, 'aria-label': '存款', title: '存款' }, UI.icon('plus', 16));
-    const list = items.length ? UI.h('div', { class: 'ui-wallet__menu', role: 'group', 'aria-label': '持有幣種', onClick: dismiss }, items) : null;
+    const deposit = UI.h('button', { class: 'ui-wallet__deposit', type: 'button', onClick: (e) => { dismiss(); if (onDeposit) onDeposit(e); }, 'aria-label': UI.t('wallet.deposit', '存款'), title: UI.t('wallet.deposit', '存款') }, UI.icon('plus', 16));
+    const list = items.length ? UI.h('div', { class: 'ui-wallet__menu', role: 'group', 'aria-label': UI.t('wallet.held', '持有幣種'), onClick: dismiss }, items) : null;
     const group = UI.h('div', {
-      class: 'ui-wallet-group', role: 'group', 'aria-label': '錢包',
+      class: 'ui-wallet-group', role: 'group', 'aria-label': UI.t('wallet.group', '錢包'),
       onPointerenter: list ? (e) => { if (e.pointerType !== 'mouse') return; hover = true; closed = false; sync(); } : null,
       onPointerleave: list ? (e) => { if (e.pointerType !== 'mouse') return; hover = false; sync(); } : null,
       onFocusin: list ? (e) => { kbd = !!(e.target && e.target.matches && e.target.matches(':focus-visible')); sync(); } : null,

@@ -1,6 +1,11 @@
 .ui-vipcard { display: grid; gap: var(--space-3); align-content: start; padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
-.ui-vipcard.is-current { border-color: var(--action-primary); box-shadow: var(--glow-brand); }
+.ui-vipcard[role="button"] { cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast); }
+.ui-vipcard[role="button"]:hover:not(.is-active):not(.is-current) { background: var(--glass-raised); border-color: var(--glass-border-strong); }
+.ui-vipcard[role="button"]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ui-vipcard.is-active { background: var(--active-bg); border-color: var(--active-border); }
+.ui-vipcard.is-current { border-color: var(--action-primary); box-shadow: var(--glow-brand); } /* 與 is-active 並存時:邊線與光暈依 is-current(寫在後面),底色依 is-active */
 .ui-vipcard.is-locked { border-style: dashed; opacity: .8; }
+.ui-vipcard.is-locked.is-active { border-style: solid; opacity: 1; } /* 未解鎖的卡被選取時:實線邊、不變淡,看得出選取中(徽章變淡與「待解鎖」標籤不變);寫在 is-locked 之後 */
 .ui-vipcard.is-locked .ui-vipcard__sec h3 { color: var(--text-secondary); }
 .ui-vipcard.is-locked .ui-vipbadge { opacity: .7; filter: grayscale(.5); }
 .ui-vipcard__head { display: flex; align-items: center; gap: var(--space-3); }
@@ -12,7 +17,6 @@
 .ui-vipcard__row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--fs-14); }
 .ui-vipcard__row dt { color: var(--text-secondary); }
 .ui-vipcard__row dd { margin: 0; text-align: right; color: var(--text-primary); font-weight: 600; }
-.ui-vipcard__perks, .ui-vipcard__diff { display: grid; gap: var(--space-1); color: var(--text-secondary); font-size: var(--fs-14); }
-.ui-vipcard__perks li { display: flex; align-items: center; gap: var(--space-2); }
-.ui-vipcard__perks .ui-icon { color: var(--text-link); flex: none; }
-.ui-vipcard__start { color: var(--text-secondary); font-size: var(--fs-14); }
+.ui-vipcard__ways { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.ui-vipcard__way { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); background: var(--glass-raised); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--fs-12); }
+.ui-vipcard__way .ui-icon { color: var(--text-link); flex: none; }

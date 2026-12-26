@@ -103,8 +103,8 @@
     const streak = c.checkin_streak_bonus || [];
     const decay = c.settle_decay || 0;
     return [
-      UI.t('vip.rule.source', '經驗來源:每 1 {cur} 有效投注流水依各級「流水倍率」換算經驗;參加活動、簽到、邀請好友依各級卡片所列百分比,以升到下一級所需經驗為基數計算(最高級用本級所需經驗)。', { cur }),
-      streak.length ? UI.t('vip.rule.streak', '連續簽到滿 {days} 天,另得基數的 {pcts}。', { days: joinList(streak.map((b) => b.days)), pcts: joinList(streak.map((b) => fmtPct(b.pct))) }) : null,
+      UI.t('vip.rule.source', '經驗來源:有效投注流水、存款、參加活動、簽到、邀請好友都能累積經驗;各項的換算比例由平台設定。'),
+      streak.length ? UI.t('vip.rule.streak', '連續簽到滿 {days} 天,另得額外經驗。', { days: joinList(streak.map((b) => b.days)) }) : null,
       UI.t('vip.rule.invite', '邀請好友:每位被邀請人只獎勵一次;被邀請人累積流水達 {turnover} {cur}、累積充值達 {deposit} {cur}(兩者都要達到)才算邀請成功,邀請人數沒有上限。', { turnover: fmtExp(c.invite_valid_turnover), cur, deposit: fmtExp(c.invite_valid_deposit) }),
       UI.t('vip.rule.upgrade', '升級:經驗滿即升級,超出的部分帶入新等級,可連升多級。'),
       UI.t('vip.rule.settle', '結算:每 {days} 天結算一次(以會員自己的週期計),升級時重新起算一期。', { days: periodDays(c.period_days) }),
@@ -115,6 +115,39 @@
       UI.t('vip.rule.currency', '幣種:以 {cur} 為基準,其他幣種依即時匯率換算為 {cur} 後計算。', { cur }),
     ].filter(Boolean);
   };
+
+  /* REQ-0054 R-08:特權面板與等級卡用的資料。權益的名稱與說明是介面文字(字典 vip.perk.<代碼>.name/.desc,提升用 .upname/.updesc);
+     每個 UI.t 都寫成字面量、在函式內呼叫(載入時不呼叫、切換語言後下一次就是新語言)。圖標路徑由代碼決定:assets/vip/perk-<代碼>.svg(R-07) */
+  const perkTexts = () => ({
+    basic_support: { name: UI.t('vip.perk.basic_support.name', '基礎客服'), desc: UI.t('vip.perk.basic_support.desc', '線上客服協助處理帳戶與遊戲問題') },
+    birthday_sms: { name: UI.t('vip.perk.birthday_sms.name', '生日簡訊祝福'), desc: UI.t('vip.perk.birthday_sms.desc', '生日當天收到專屬祝福簡訊') },
+    weekly_rebate: { name: UI.t('vip.perk.weekly_rebate.name', '每週回饋'), desc: UI.t('vip.perk.weekly_rebate.desc', '每週依上週有效流水發放回饋'),
+      upname: UI.t('vip.perk.weekly_rebate.upname', '每週回饋提升'), updesc: UI.t('vip.perk.weekly_rebate.updesc', '每週回饋的比例提高') },
+    priority_queue: { name: UI.t('vip.perk.priority_queue.name', '優先客服佇列'), desc: UI.t('vip.perk.priority_queue.desc', '聯絡客服時優先排入處理') },
+    birthday_gift: { name: UI.t('vip.perk.birthday_gift.name', '生日禮遇'), desc: UI.t('vip.perk.birthday_gift.desc', '生日當月可領取生日禮金') },
+    exclusive_channel: { name: UI.t('vip.perk.exclusive_channel.name', '專屬客服通道'), desc: UI.t('vip.perk.exclusive_channel.desc', '專屬通道直接聯繫 VIP 客服') },
+    monthly_red_packet: { name: UI.t('vip.perk.monthly_red_packet.name', '每月紅包'), desc: UI.t('vip.perk.monthly_red_packet.desc', '每月發放一次 VIP 紅包') },
+    priority_withdraw: { name: UI.t('vip.perk.priority_withdraw.name', '提款優先審核'), desc: UI.t('vip.perk.priority_withdraw.desc', '提款申請優先審核') },
+    exclusive_event: { name: UI.t('vip.perk.exclusive_event.name', '專屬活動邀請'), desc: UI.t('vip.perk.exclusive_event.desc', '受邀參加 VIP 限定活動') },
+    account_manager: { name: UI.t('vip.perk.account_manager.name', '專屬經理'), desc: UI.t('vip.perk.account_manager.desc', '一對一專屬經理服務') },
+    custom_rebate: { name: UI.t('vip.perk.custom_rebate.name', '客製化回饋'), desc: UI.t('vip.perk.custom_rebate.desc', '依個人偏好量身訂做回饋方案') },
+    offline_event: { name: UI.t('vip.perk.offline_event.name', '線下活動邀請'), desc: UI.t('vip.perk.offline_event.desc', '受邀參加線下實體活動') },
+  });
+  /* 權益代碼 → { name, desc };upgraded 為真時取「提升」文字(沒有提升文字的代碼取一般文字;查不到的代碼名稱回代碼本身、說明為空) */
+  const perkText = (code, upgraded) => {
+    const t = perkTexts()[code], none = ''; if (!t) return { name: String(code), desc: none };
+    return upgraded && t.upname ? { name: t.upname, desc: t.updesc } : { name: t.name, desc: t.desc };
+  };
+  /* R-01~R-03:保有 = 低於所選等級的各級 perk_codes 聯集(由低到高、同代碼只列一次);升級 = perk_upgrade_codes;新增 = perk_codes。查不到等級回 null */
+  const perkPanel = (no) => {
+    const i = idx(no); if (i < 0) return null;
+    const keep = [];
+    levels().slice(0, i).forEach((l) => (l.perk_codes || []).forEach((c) => { if (!keep.includes(c)) keep.push(c); }));
+    const lv = levels()[i];
+    return { level: no, keep, upgrade: [...(lv.perk_upgrade_codes || [])], added: [...(lv.perk_codes || [])] };
+  };
+  /* FP-02:經驗取得方式五項的名稱(順序固定:流水、存款、活動、簽到、邀請;文字沿用既有鍵,不含數字) */
+  const expWays = () => [UI.t('vip.card.turnover', '流水'), UI.t('wallet.deposit', '存款'), UI.t('nav.promos', '活動'), UI.t('vip.card.checkin', '簽到'), UI.t('vip.page.src.invite', '邀請')];
 
   /* 供畫面使用的會員摘要:等級、進度、保級、期末與來源小計(沒有資料時回 null) */
   const summary = (vip, now) => {
@@ -141,6 +174,6 @@
   const claimBadge = (n) => (n > 9 ? '9+' : n > 0 ? String(n) : '');
 
   UI.vip = { levels, config: cfg, at, upper, isLowest, isTop, name: nameOf, barMax, expPercent, keepLine, keepState, keepMarkPct,
-    points, status, diff, parseLocal, periodEnd, settleEnd, formatRemain, rules, summary, claimable, claim, claimAll, claimBadge,
+    points, status, diff, perkPanel, perkText, expWays, parseLocal, periodEnd, settleEnd, formatRemain, rules, summary, claimable, claim, claimAll, claimBadge,
     formatExp: fmtExp, formatRate: fmtRate, formatPct: fmtPct };
 })();

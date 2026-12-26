@@ -239,7 +239,7 @@ Object.assign(UI.state, { loggedIn: false, two_factor_enabled: false, currency: 
    等級改為「經驗值」制(REQ-0003):vipLevels 每筆是一個等級,exp_need = 升到本級所需經驗(最低級為 0)、各倍率與百分比逐級設定;
    vipConfig 是全站共用的升降級設定。新增欄位(name、badge_url、exp_need、turnover_rate、promo_turnover_rate、promo_join_pct、checkin_pct、invite_pct、vipConfig 全部欄位、
    member.vip 的 exp、exp_sources、period_start_at)尚未對照資料模型做字段唯一性檢查;所有門檻、倍率與金額皆為示意,日後由後台設定。
-   badge_url:徽章圖路徑 assets/vip/vip-<n>.svg。等級數量與內容全由本資料決定,程式不得寫死。 */
+   badge_url:徽章圖路徑 assets/vip/vip-<n>.svg。perk_codes:本級新增的權益代碼、perk_upgrade_codes:本級提升的權益代碼(REQ-0054;圖標 assets/vip/perk-<代碼>.svg,名稱與說明在字典 vip.perk.*)。等級數量與內容全由本資料決定,程式不得寫死。 */
 Object.assign(MOCK, {
   vipConfig: {
     keep_ratio: 0.75, /* 保級線 = 本級 exp_need × 此比例 */
@@ -252,16 +252,16 @@ Object.assign(MOCK, {
     invite_valid_deposit: 100, /* 邀請成功:被邀請人累積充值(USDT) */
   },
   vipLevels: [
-    { vip_level: 0, name: 'VIP0', badge_url: 'assets/vip/vip-0.svg', exp_need: 0, turnover_rate: 1, promo_turnover_rate: 1.05, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['基礎客服'] },
-    { vip_level: 1, name: 'VIP1', badge_url: 'assets/vip/vip-1.svg', exp_need: 1000, turnover_rate: 1.1, promo_turnover_rate: 1.15, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['生日簡訊祝福'] },
-    { vip_level: 2, name: 'VIP2', badge_url: 'assets/vip/vip-2.svg', exp_need: 3000, turnover_rate: 1.2, promo_turnover_rate: 1.25, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['每週回饋'] },
-    { vip_level: 3, name: 'VIP3', badge_url: 'assets/vip/vip-3.svg', exp_need: 8000, turnover_rate: 1.3, promo_turnover_rate: 1.35, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['優先客服佇列'] },
-    { vip_level: 4, name: 'VIP4', badge_url: 'assets/vip/vip-4.svg', exp_need: 20000, turnover_rate: 1.4, promo_turnover_rate: 1.45, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['每週回饋提升', '生日禮遇'] },
-    { vip_level: 5, name: 'VIP5', badge_url: 'assets/vip/vip-5.svg', exp_need: 50000, turnover_rate: 1.5, promo_turnover_rate: 1.55, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['專屬客服通道'] },
-    { vip_level: 6, name: 'VIP6', badge_url: 'assets/vip/vip-6.svg', exp_need: 120000, turnover_rate: 1.6, promo_turnover_rate: 1.65, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['每月紅包', '提款優先審核'] },
-    { vip_level: 7, name: 'VIP7', badge_url: 'assets/vip/vip-7.svg', exp_need: 400000, turnover_rate: 1.8, promo_turnover_rate: 1.85, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['專屬活動邀請'] },
-    { vip_level: 8, name: 'VIP8', badge_url: 'assets/vip/vip-8.svg', exp_need: 1000000, turnover_rate: 2, promo_turnover_rate: 2.05, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['專屬經理', '客製化回饋'] },
-    { vip_level: 9, name: 'VIP9', badge_url: 'assets/vip/vip-9.svg', exp_need: 2500000, turnover_rate: 2.5, promo_turnover_rate: 2.55, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perks: ['線下活動邀請'] },
+    { vip_level: 0, name: 'VIP0', badge_url: 'assets/vip/vip-0.svg', exp_need: 0, turnover_rate: 1, promo_turnover_rate: 1.05, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['basic_support'], perk_upgrade_codes: [], perks: ['基礎客服'] },
+    { vip_level: 1, name: 'VIP1', badge_url: 'assets/vip/vip-1.svg', exp_need: 1000, turnover_rate: 1.1, promo_turnover_rate: 1.15, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['birthday_sms'], perk_upgrade_codes: [], perks: ['生日簡訊祝福'] },
+    { vip_level: 2, name: 'VIP2', badge_url: 'assets/vip/vip-2.svg', exp_need: 3000, turnover_rate: 1.2, promo_turnover_rate: 1.25, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['weekly_rebate'], perk_upgrade_codes: [], perks: ['每週回饋'] },
+    { vip_level: 3, name: 'VIP3', badge_url: 'assets/vip/vip-3.svg', exp_need: 8000, turnover_rate: 1.3, promo_turnover_rate: 1.35, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['priority_queue'], perk_upgrade_codes: [], perks: ['優先客服佇列'] },
+    { vip_level: 4, name: 'VIP4', badge_url: 'assets/vip/vip-4.svg', exp_need: 20000, turnover_rate: 1.4, promo_turnover_rate: 1.45, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['birthday_gift'], perk_upgrade_codes: ['weekly_rebate'], perks: ['每週回饋提升', '生日禮遇'] },
+    { vip_level: 5, name: 'VIP5', badge_url: 'assets/vip/vip-5.svg', exp_need: 50000, turnover_rate: 1.5, promo_turnover_rate: 1.55, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['exclusive_channel'], perk_upgrade_codes: [], perks: ['專屬客服通道'] },
+    { vip_level: 6, name: 'VIP6', badge_url: 'assets/vip/vip-6.svg', exp_need: 120000, turnover_rate: 1.6, promo_turnover_rate: 1.65, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['monthly_red_packet', 'priority_withdraw'], perk_upgrade_codes: [], perks: ['每月紅包', '提款優先審核'] },
+    { vip_level: 7, name: 'VIP7', badge_url: 'assets/vip/vip-7.svg', exp_need: 400000, turnover_rate: 1.8, promo_turnover_rate: 1.85, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['exclusive_event'], perk_upgrade_codes: [], perks: ['專屬活動邀請'] },
+    { vip_level: 8, name: 'VIP8', badge_url: 'assets/vip/vip-8.svg', exp_need: 1000000, turnover_rate: 2, promo_turnover_rate: 2.05, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['account_manager', 'custom_rebate'], perk_upgrade_codes: [], perks: ['專屬經理', '客製化回饋'] },
+    { vip_level: 9, name: 'VIP9', badge_url: 'assets/vip/vip-9.svg', exp_need: 2500000, turnover_rate: 2.5, promo_turnover_rate: 2.55, promo_join_pct: 0.1, checkin_pct: 0.05, invite_pct: 3, perk_codes: ['offline_event'], perk_upgrade_codes: [], perks: ['線下活動邀請'] },
   ],
   vipRewards: [
     { content_id: 'VIP-UP2', title: '升級禮金 VIP 2', summary: '升至 VIP 2 的一次性獎勵', amount: 8, currency_code: 'USDT', status: 'claimed', end_at: '2026-12-31' },

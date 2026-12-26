@@ -92,7 +92,7 @@
 .exchange-preview strong { font-size: var(--fs-18); }
 .wallet-acts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* VIP 俱樂部:會員摘要卡、規則說明(只做排版,元件外觀沿用共用元件;等級卡見 vip-level-card.css) */
+/* VIP 俱樂部:會員摘要卡、等級區(軌道加特權面板)、規則說明(只做排版,元件外觀沿用共用元件;等級卡見 vip-level-card.css、特權面板見 vip-perk-panel.css) */
 .vip-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .vip-sum { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
 .vip-sum__head { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); }
@@ -101,13 +101,10 @@
 .vip-sum__keep { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); color: var(--text-secondary); font-size: var(--fs-14); }
 .vip-sum__settle strong { color: var(--text-primary); }
 .vip-sum__note { color: var(--text-secondary); font-size: var(--fs-14); }
-.vip-sum__src { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--border-strong); }
-.vip-sum__src dt { font-size: var(--fs-12); color: var(--text-muted); }
-.vip-sum__src dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+.vip-levels { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
 .vip-rewards { display: grid; gap: var(--space-3); }
 .vip-rules { display: grid; gap: var(--space-3); }
 .vip-rules__list { display: grid; gap: var(--space-2); padding-left: var(--space-4); list-style: disc; color: var(--text-secondary); font-size: var(--fs-14); }
-@media (max-width: 959px) { .vip-sum__src { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* 供應商頁(REQ-0005、REQ-0020):只管格線 — H5 一列 2 張、PC 一列 5 張,卡片等寬、不足一列靠左;卡片外觀在 components/provider-card.css */
 .grid-providers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }

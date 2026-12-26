@@ -1,0 +1,15 @@
+.ui-vipperk { display: grid; gap: var(--space-4); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); min-width: 0; }
+.ui-vipperk__title { font-size: var(--fs-18); color: var(--text-primary); }
+.ui-vipperk__keep { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); color: var(--text-secondary); font-size: var(--fs-14); }
+.ui-vipperk__keep li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.ui-vipperk__keep .ui-icon { color: var(--text-link); flex: none; }
+.ui-vipperk__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); } /* 手機(寬 959 以下)一列 1 個 */
+@media (min-width: 960px) { .ui-vipperk__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 桌面一列 3 個等寬,超過換行 */
+.ui-vipperk__item { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; padding: var(--space-3); background: var(--glass-raised); border-radius: var(--radius-md); }
+.ui-vipperk__icon { flex: none; display: block; width: 48px; height: 48px; line-height: 0; }
+.ui-vipperk__icon img { display: block; width: 48px; height: 48px; }
+.ui-vipperk__icon.is-fallback { background: var(--bg-raised); border-radius: var(--radius-sm); }
+.ui-vipperk__body { display: grid; gap: var(--space-1); min-width: 0; }
+.ui-vipperk__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.ui-vipperk__name { font-size: var(--fs-14); color: var(--text-primary); }
+.ui-vipperk__desc { margin: 0; font-size: var(--fs-12); color: var(--text-secondary); overflow-wrap: anywhere; }

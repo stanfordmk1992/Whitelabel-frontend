@@ -20,7 +20,7 @@ Pages.agent = function () {
       h('div', { class: 'invite-stats' }, UI.statTile({ label: UI.t('agent.pending', '本週待入帳'), value: UI.money.usdt(ag.pending_week) }), UI.statTile({ label: UI.t('agent.paid', '累計已入帳'), value: UI.money.usdt(ag.paid_total) }))),
     h('section', null, UI.sectionHeader({ title: UI.t('agent.downline.title', '我的下線(共 {n} 人)', { n: members }) }),
       h('div', { class: 'li-group' }, ag.levels.map((l) => UI.listItem({ icon: 'users', title: UI.t('agent.level.title', '第 {level} 層 · {members} 人', { level: l.level, members: l.members }), chevron: false,
-        desc: UI.t('agent.level.desc', '有效投注 {turnover} · 佣金比例 {rate}', { turnover: UI.money.usdt(l.turnover), rate: `${(l.rate * 100).toFixed(0)}%` }), trailing: UI.badge({ label: UI.money.usdt(commissionOf(l)), tone: 'brand' }) })))),
+        desc: UI.t('agent.level.desc', '有效投注 {turnover} · 佣金比例 {rate}', { turnover: UI.money.usdt(l.turnover), rate: `${+(l.rate * 100).toFixed(2)}%` }), trailing: UI.badge({ label: UI.money.usdt(commissionOf(l)), tone: 'brand' }) })))),
     h('section', null, UI.sectionHeader({ title: UI.t('agent.downlist', '下線名單') }),
       h('div', { class: 'li-group' }, ag.downlines.map((d) => UI.listItem({ icon: 'user', title: d.name, chevron: false, desc: UI.t('agent.downline.desc', '第 {level} 層 · 加入 {joined}', { level: d.level, joined: d.joined }), meta: UI.t('agent.downline.meta', '投注 {amount}', { amount: UI.money.usdt(d.turnover) }) })))),
     h('section', null, UI.sectionHeader({ title: UI.t('agent.how', '如何運作') }),

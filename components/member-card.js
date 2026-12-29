@@ -8,7 +8,7 @@
         UI.h('div', { class: 'ui-member__who' }, UI.h('strong', null, UI.td(m.name)), UI.h('div', { class: 'ui-member__uid' }, UI.h('span', { class: 'ui-member__id' }, `UID ${m.uid}`),
           UI.button({ icon: 'copy', variant: 'ghost', size: 'sm', ariaLabel: UI.t('member.copyuid', '複製 UID'), onClick: () => UI.copy(m.uid, 'UID ') }))),
         UI.badge({ label: vip.name, tone: 'brand' }),
-        UI.badge({ label: m.kyc_level >= m.kyc_required ? UI.t('member.verified', '已驗證') : UI.t('member.unverified', '待驗證') })),
+        UI.badge({ label: Features.kyc.isVerified() ? UI.t('member.verified', '已驗證') : UI.t('member.unverified', '待驗證') })),
       UI.progress({ label: vip.top ? UI.t('member.keep', '保級進度') : UI.t('member.dist', '距離 {name}', { name: UI.vip.name(vip.up) }), value: vip.percent, valueText: `${vip.percent}%` }),
       UI.h('p', { class: 'ui-member__perks' }, vip.top ? UI.h('span', { class: 'ui-member__cap' }, UI.t('member.top', '已是最高等級')) : [UI.h('span', { class: 'ui-member__cap' }, UI.t('member.upto', '升至 {name} 可獲得', { name: UI.vip.name(vip.up) })), vip.up.perks.map((x) => UI.td(x)).reduce((acc, x, i) => (i === 0 ? x : UI.t('list.join', '{a}、{b}', { a: acc, b: x })), '')]),
       UI.h('a', { class: 'ui-member__wallet', href: '#/wallet', 'aria-label': UI.t('member.towallet', '進入錢包') },

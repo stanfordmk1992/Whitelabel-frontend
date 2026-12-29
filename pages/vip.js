@@ -52,25 +52,30 @@
     /* 領取的邏輯只有一份(UI.vip.claim / claimAll,後置派彩:入真實餘額);這裡只負責登入檢查、錢包變動通知與提示。
        通知發出後由下方的訂閱重畫「我的獎勵」(獎勵面板領取時也會走同一條路) */
     const claimOne = (r) => Features.requireLogin(() => {
-      if (!UI.vip.claim(r.content_id).count) return;
-      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimed', '已領取 {amount},入帳真實錢包', { amount: UI.money.format(r.amount, r.currency_code) }));
+      const res = UI.vip.claim(r.content_id);
+      if (!res.count) { UI.toast(UI.vip.claimError(res.error_code)); Features.emitWalletChange(); return; } /* 失敗:提示並重畫清單(別處已領走或已逾期的列就消失) */
+      if (UI.track) UI.track('reward_claim', { content_id: r.content_id, amount: r.amount, currency_code: r.currency_code, claim_source: 'vip_page' });
+      const amount = UI.money.format(r.amount, r.currency_code);
+      Features.emitWalletChange();
+      UI.toast(res.exp_amount ? UI.t('rewards.claimed.exp', '已領取 {amount} 與 {exp} 點經驗', { amount, exp: res.exp_amount }) : res.grant_id ? UI.t('rewards.claimed.bonus', '已領取 {amount},入帳彩金', { amount }) : UI.t('rewards.claimed', '已領取 {amount},入帳真實錢包', { amount }));
     });
     const claimAll = () => Features.requireLogin(() => {
       const res = UI.vip.claimAll();
-      if (!res.count) return;
-      Features.emitWalletChange(); UI.toast(UI.t('rewards.claimedall', '已領取 {count} 筆共 {total} USDT,入帳真實錢包', { count: res.count, total: UI.money.number(res.total, 'USDT') }));
+      if (!res.count) { UI.toast(UI.t('rewards.err.none', '目前沒有可領取的獎勵')); Features.emitWalletChange(); return; }
+      if (UI.track) UI.track('reward_claim_all', { claim_count: res.count, claim_source: 'vip_page' });
+      Features.emitWalletChange();
+      Features.openClaimResult(res.items, () => [...rewardsBox.querySelectorAll('button')].find((b) => !b.disabled) || (rewardsBox.setAttribute('tabindex', '-1'), rewardsBox)); /* 關閉後焦點:區塊內還能按的按鈕,沒有就落在「我的獎勵」區塊本身(按鈕因領完而消失)。結果彈窗(逐筆列出,不加總)在 features/rewards.js,和獎勵面板共用 */
     });
     function paintRewards() {
       const claimable = v.claimable();
-      const total = claimable.reduce((s, r) => s + r.amount, 0);
       const rewardRow = (r) => UI.listItem({
-        icon: 'gift', title: UI.td(r.title), desc: r.status === 'in_progress' ? UI.t('vip.reward.locked', '{summary}(升級後開放)', { summary: UI.td(r.summary) }) : UI.t('vip.reward.deadline', '{summary} · 領取期限 {end}', { summary: UI.td(r.summary), end: r.end_at }),
+        icon: 'gift', title: UI.td(r.title), desc: v.rewardDesc(r),
         meta: `${UI.money.number(r.amount, r.currency_code)} ${r.currency_code}`, chevron: false,
         trailing: r.status === 'claimable' ? UI.button({ label: UI.t('rewards.claim', '領取'), size: 'sm', onClick: () => claimOne(r) })
           : UI.badge({ label: r.status === 'claimed' ? UI.t('rewards.claimedtag', '已領取') : UI.t('vip.page.notmet', '未達成'), tone: r.status === 'claimed' ? 'new' : 'neutral' }) });
       rewardsBox.replaceChildren(UI.sectionHeader({ title: UI.t('vip.page.myrewards', '我的獎勵') }),
-        h('div', { class: 'li-group' }, MOCK.vipRewards.map(rewardRow)),
-        ...(claimable.length > 1 ? [UI.button({ label: UI.t('rewards.claimall.amount', '全部領取 {amount} USDT', { amount: UI.money.number(total, 'USDT') }), size: 'lg', full: true, onClick: claimAll })] : []));
+        h('div', { class: 'li-group' }, v.visibleRewards().map(rewardRow)), /* 已逾期而且還沒領的獎勵不列(已領取的照常顯示) */
+        ...(claimable.length > 0 ? [UI.button({ label: UI.t('rewards.claimall.count', '全部領取({count} 筆)', { count: claimable.length }), size: 'lg', full: true, onClick: claimAll })] : []));
     }
     paintRewards();
     Features.onWalletChange(() => { if (rewardsBox.isConnected) paintRewards(); }); /* 別處領取後自己重畫;頁面不在畫面上時不動作(訂閱只增不減是既有的做法,見 pages/wallet.js) */

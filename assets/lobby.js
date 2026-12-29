@@ -162,15 +162,18 @@
   /* 大類入口(REQ-0010 FP-01、R-01):只有一份定義;依 MOCK.categories 的順序 8 項,沒有「全部遊戲」;key 為標示鍵 grid-<代碼> */
   const gridItems = () => cats().map((c) => ({ key: 'grid-' + c.category, label: UI.td(c.label), icon: c.icon, img: `assets/cats/${c.category}.png`, href: `#/games?category=${c.category}` }));
 
+  /* 玩法導覽(REQ-0079 80-R-07):側導航與頁尾的玩法項目由 MOCK.playTypes 依序產生,後台增一個玩法就多一項;圖示用「玩法代碼 → 圖示」對照表,查不到用通用圖示(cards);標籤是後台資料,經 UI.td 翻譯 */
+  const PLAY_ICON = { baccarat: 'baccarat', blackjack: 'blackjack' };
+  const playItems = () => (MOCK.playTypes || []).map((p) => ({ key: p.play_type, label: UI.td(p.label), icon: PLAY_ICON[p.play_type] || 'cards', href: '#/games?play=' + p.play_type }));
+
   /* 側導航清單(REQ-0010 R-03,PC 與 H5 共用,只有這一份;REQ-0047 起改成函式,每次呼叫依當下語言取文字):href = 換頁;action = 'soon'(提示即將開放);pcOnly = 只有 PC 才有 */
   const mainItems = () => [
     { key: 'hot', label: UI.t('lobby.hot', '熱門遊戲'), icon: 'flame', href: '#/games?tag=hot' },
     { key: 'new', label: UI.t('lobby.new', '新上架'), icon: 'fresh', href: '#/games?tag=new' },
     { key: 'theme', label: UI.t('lobby.theme', '主題'), icon: 'palette', href: '#/games?theme=all' },
-    { key: 'baccarat', label: UI.t('lobby.baccarat', '百家樂'), icon: 'baccarat', href: '#/games?play=baccarat' },
-    { key: 'blackjack', label: UI.t('lobby.blackjack', '21點'), icon: 'blackjack', href: '#/games?play=blackjack' },
+    ...playItems(),
     { key: 'promos', label: UI.t('nav.promocenter', '活動中心'), icon: 'gift', href: '#/promos', pcOnly: true },
-    { key: 'quest', label: UI.t('lobby.quest', '挑戰'), icon: 'trophy', action: 'soon', soon: '挑戰' },
+    { key: 'quest', label: UI.t('lobby.quest', '挑戰'), icon: 'trophy', href: '#/quests' },
     { key: 'providers', label: UI.t('nav.providers', '供應商'), icon: 'provider', href: '#/providers' },
     { key: 'news', label: UI.t('nav.news', '最新消息'), icon: 'megaphone', href: '#/news' },
     { key: 'vip', label: UI.t('nav.vip', 'VIP 俱樂部'), icon: 'crown', href: '#/vip' },
@@ -200,13 +203,14 @@
       if (c.mode === 'group') return r(null, c.value === 'sports' ? 'cat-sports' : 'games');
       return r(null, 'games');
     }
-    if (path.startsWith('/game/')) return r(null, 'games');
+    if (path.startsWith('/game/') || path.startsWith('/play/')) return r(null, 'games'); /* REQ-0065:示意遊戲頁(#/play/代碼)與遊戲詳情頁同標示 */
+    if (path === '/quests') return r('quest', null); /* REQ-0067:任務清單頁,側導航「挑戰」亮起(H5 側導航也有這一項,底部導航沒有) */
     if (path === '/promos' || path.startsWith('/promos/')) return r('promos', 'promos');
     if (path === '/providers') return r('providers', null);
     if (path === '/news') return r('news', null);
     if (path === '/agent' || path === '/invite') return r('agent', null);
     if (path === '/vip') return r('vip', null);
-    if (path === '/me' || path === '/wallet' || path === '/kyc' || path === '/settings') return r(null, 'me', 'top-me');
+    if (path === '/me' || path === '/wallet' || path.startsWith('/deposit/') || path.startsWith('/withdraw/') || path === '/withdraw-addresses' || path === '/kyc' || path === '/kyc/basic' || path === '/kyc/identity' || path === '/settings' || path === '/profile' || path === '/transactions' || path === '/bets') return r(null, 'me', 'top-me');
     return r(null, null);
   }
   /* h5:大類格與只有 PC 才有的項目(活動中心)在 H5 側導航沒有對應項,不標 */
@@ -218,8 +222,8 @@
 
   /* REQ-0025 R-02:PC 側導航預設收合與否,判定只有這一份。已知的非首頁路由 = true(收合);首頁、空網址、不存在的網址(路由會顯示首頁內容)= false(展開)。
      app.js 新增路由時要同步這份清單(tests/req0025.test.js TC-A-07 會拿 app.js 的路由逐一比對) */
-  const SIDE_COLLAPSED_EXACT = ['/games', '/search', '/promos', '/providers', '/news', '/wallet', '/agent', '/invite', '/vip', '/me', '/kyc', '/settings', '/about', '/tokens'];
-  const SIDE_COLLAPSED_PREFIX = ['/game/', '/promos/', '/doc/'];
+  const SIDE_COLLAPSED_EXACT = ['/games', '/search', '/promos', '/providers', '/news', '/wallet', '/agent', '/invite', '/vip', '/me', '/kyc', '/kyc/basic', '/kyc/identity', '/settings', '/profile', '/transactions', '/bets', '/withdraw-addresses', '/about', '/tokens', '/events', '/quests'];
+  const SIDE_COLLAPSED_PREFIX = ['/game/', '/play/', '/promos/', '/doc/', '/deposit/', '/withdraw/'];
   function sideCollapsed(hash) {
     const raw = String(hash || '').replace(/^#/, '');
     const qi = raw.indexOf('?'), path = qi < 0 ? raw : raw.slice(0, qi);
@@ -227,13 +231,13 @@
   }
 
   /* REQ-0007 R-01:頁尾連結區的唯一定義(頁尾元件照這份畫,不另寫);每次呼叫才讀資料。
-     項目:{ key, label, href } 換頁;{ key, label, action: 'rewards' } 開獎勵面板;{ key, label, action: 'soon', soon: 名稱 } 提示後續階段。
+     項目:{ key, label, href } 換頁;{ key, label, action: 'rewards' } 開獎勵面板;{ key, label, action: 'support', topic? } 開客服對話視窗(REQ-0066,業務諮詢帶 topic: 'business');{ key, label, action: 'soon', soon: 名稱 } 提示後續階段。
      遊戲連結只帶一個篩選參數,而且就是大廳改寫後的樣子(R-02) */
   function footerGroups() {
     const g = (key, label, q) => ({ key, label, href: '#/games?' + q });
     return [
       { key: 'casino', title: UI.t('nav.casino', '娛樂城'), items: [
-        g('hot', UI.t('footer.hot', '熱門'), 'tag=hot'), g('new', UI.t('footer.newgame', '新遊戲'), 'tag=new'), g('baccarat', UI.t('lobby.baccarat', '百家樂'), 'play=baccarat'), g('blackjack', UI.t('lobby.blackjack', '21點'), 'play=blackjack'),
+        g('hot', UI.t('footer.hot', '熱門'), 'tag=hot'), g('new', UI.t('footer.newgame', '新遊戲'), 'tag=new'), ...(MOCK.playTypes || []).map((p) => g(p.play_type, UI.td(p.label), 'play=' + p.play_type)),
         g('slots', UI.t('footer.slots', '老虎機'), 'category=slots'), g('theme', UI.t('lobby.theme', '主題'), 'theme=all'), g('fish', UI.t('footer.fish', '捕魚'), 'category=fish'), g('live', UI.t('footer.live', '真人'), 'category=live'),
         g('cards', UI.t('footer.cards', '棋牌'), 'category=cards'), g('lottery', UI.t('footer.lottery', '彩票'), 'category=lottery'), g('mini', UI.t('footer.mini', '小遊戲'), 'category=mini')] },
       { key: 'sports', title: UI.t('nav.sports', '體育'), items: (MOCK.sportTypes || []).map((s) => g(s.sport_type, UI.td(s.label), 'sport=' + s.sport_type)) },
@@ -244,7 +248,7 @@
         { key: 'about', label: UI.t('route.about', '品牌簡介'), href: '#/about' }, { key: 'partners', label: UI.t('footer.partners', '合作夥伴'), href: '#/doc/partners' },
         { key: 'privacy', label: UI.t('footer.privacy', '隱私權政策'), href: '#/doc/privacy' }, { key: 'terms', label: UI.t('footer.terms', '服務條款'), href: '#/doc/terms' },
         { key: 'aml', label: UI.t('footer.aml', '防洗錢政策'), href: '#/doc/aml' }, { key: 'responsible', label: UI.t('footer.responsible', '負責任博彩'), href: '#/doc/responsible' },
-        { key: 'consult', label: UI.t('footer.consult', '業務諮詢'), action: 'soon', soon: '業務諮詢' }, { key: 'service', label: UI.t('footer.service', '在線客服'), action: 'soon', soon: '線上客服' }] },
+        { key: 'consult', label: UI.t('footer.consult', '業務諮詢'), action: 'support', topic: 'business' }, { key: 'service', label: UI.t('footer.service', '在線客服'), action: 'support' }] },
     ];
   }
 

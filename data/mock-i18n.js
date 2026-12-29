@@ -438,6 +438,33 @@
       "id": "Detail dan batas promo disesuaikan di tiap pasar sesuai regulasi setempat.",
       "vi": "Nội dung và hạn mức khuyến mãi được điều chỉnh ở từng thị trường theo quy định địa phương."
     },
+    "簽到獎勵": {
+      "zh-Hans": "签到奖励",
+      "en": "Check-in reward",
+      "fil": "Gantimpala sa check-in",
+      "th": "รางวัลเช็กอิน",
+      "ms": "Ganjaran tanda hadir harian",
+      "id": "Hadiah check-in",
+      "vi": "Thưởng điểm danh"
+    },
+    "升級禮金": {
+      "zh-Hans": "升级礼金",
+      "en": "Level-up bonus",
+      "fil": "Level-up bonus",
+      "th": "โบนัสเลื่อนระดับ",
+      "ms": "Bonus naik taraf",
+      "id": "Bonus naik level",
+      "vi": "Tiền thưởng lên cấp"
+    },
+    "活動獎勵": {
+      "zh-Hans": "活动奖励",
+      "en": "Promotion reward",
+      "fil": "Gantimpala sa promo",
+      "th": "รางวัลจากกิจกรรม",
+      "ms": "Ganjaran promosi",
+      "id": "Hadiah promosi",
+      "vi": "Thưởng khuyến mãi"
+    },
     "每週回饋": {
       "zh-Hans": "每周回馈",
       "en": "Weekly rebate",
@@ -1788,6 +1815,60 @@
       "id": "Dapat diklaim setelah mencapai VIP 4",
       "vi": "Nhận được sau khi lên VIP 4"
     },
+    "本月簽到 7 天獎勵": {
+      "zh-Hans": "本月签到 7 天奖励",
+      "en": "Check-in reward: 7 days this month",
+      "fil": "Reward sa pag-check-in: 7 araw ngayong buwan",
+      "th": "รางวัลเช็คอิน 7 วันในเดือนนี้",
+      "ms": "Ganjaran tanda hadir 7 hari bulan ini",
+      "id": "Hadiah check-in 7 hari bulan ini",
+      "vi": "Thưởng điểm danh 7 ngày trong tháng"
+    },
+    "本月簽到 14 天獎勵": {
+      "zh-Hans": "本月签到 14 天奖励",
+      "en": "Check-in reward: 14 days this month",
+      "fil": "Reward sa pag-check-in: 14 araw ngayong buwan",
+      "th": "รางวัลเช็คอิน 14 วันในเดือนนี้",
+      "ms": "Ganjaran tanda hadir 14 hari bulan ini",
+      "id": "Hadiah check-in 14 hari bulan ini",
+      "vi": "Thưởng điểm danh 14 ngày trong tháng"
+    },
+    "本月簽到 30 天獎勵": {
+      "zh-Hans": "本月签到 30 天奖励",
+      "en": "Check-in reward: 30 days this month",
+      "fil": "Reward sa pag-check-in: 30 araw ngayong buwan",
+      "th": "รางวัลเช็คอิน 30 วันในเดือนนี้",
+      "ms": "Ganjaran tanda hadir 30 hari bulan ini",
+      "id": "Hadiah check-in 30 hari bulan ini",
+      "vi": "Thưởng điểm danh 30 ngày trong tháng"
+    },
+    "本月簽到滿 7 天可領取": {
+      "zh-Hans": "本月签到满 7 天可领取",
+      "en": "Claimable after checking in 7 days this month",
+      "fil": "Makukuha kapag 7 araw ka nag-check-in ngayong buwan",
+      "th": "เช็คอินครบ 7 วันในเดือนนี้ จึงรับได้",
+      "ms": "Boleh dituntut selepas tanda hadir 7 hari bulan ini",
+      "id": "Bisa diklaim setelah check-in 7 hari bulan ini",
+      "vi": "Nhận được khi điểm danh đủ 7 ngày trong tháng"
+    },
+    "本月簽到滿 14 天可領取": {
+      "zh-Hans": "本月签到满 14 天可领取",
+      "en": "Claimable after checking in 14 days this month",
+      "fil": "Makukuha kapag 14 araw ka nag-check-in ngayong buwan",
+      "th": "เช็คอินครบ 14 วันในเดือนนี้ จึงรับได้",
+      "ms": "Boleh dituntut selepas tanda hadir 14 hari bulan ini",
+      "id": "Bisa diklaim setelah check-in 14 hari bulan ini",
+      "vi": "Nhận được khi điểm danh đủ 14 ngày trong tháng"
+    },
+    "本月簽到滿 30 天可領取": {
+      "zh-Hans": "本月签到满 30 天可领取",
+      "en": "Claimable after checking in 30 days this month",
+      "fil": "Makukuha kapag 30 araw ka nag-check-in ngayong buwan",
+      "th": "เช็คอินครบ 30 วันในเดือนนี้ จึงรับได้",
+      "ms": "Boleh dituntut selepas tanda hadir 30 hari bulan ini",
+      "id": "Bisa diklaim setelah check-in 30 hari bulan ini",
+      "vi": "Nhận được khi điểm danh đủ 30 ngày trong tháng"
+    },
     "本週有效投注": {
       "zh-Hans": "本周有效投注",
       "en": "Valid bets this week",
@@ -2192,6 +2273,402 @@
       "ms": "Jika anda merasakan permainan menjejaskan kehidupan, hubungi sokongan atau organisasi bantuan tempatan. Perenggan ini ialah teks contoh.",
       "id": "Jika Anda merasa game mulai memengaruhi kehidupan, hubungi layanan pelanggan atau lembaga bantuan setempat. Paragraf ini adalah teks contoh.",
       "vi": "Nếu thấy trò chơi đã ảnh hưởng đến cuộc sống, hãy liên hệ bộ phận hỗ trợ hoặc tổ chức trợ giúp tại địa phương. Đoạn này là văn bản minh họa."
+    },
+    "身分證": {
+      "zh-Hans": "身份证",
+      "en": "ID card",
+      "fil": "ID card",
+      "th": "บัตรประชาชน",
+      "ms": "Kad pengenalan",
+      "id": "Kartu identitas",
+      "vi": "Căn cước công dân"
+    },
+    "護照": {
+      "zh-Hans": "护照",
+      "en": "Passport",
+      "fil": "Pasaporte",
+      "th": "หนังสือเดินทาง",
+      "ms": "Pasport",
+      "id": "Paspor",
+      "vi": "Hộ chiếu"
+    },
+    "駕照": {
+      "zh-Hans": "驾照",
+      "en": "Driving license",
+      "fil": "Lisensya sa pagmamaneho",
+      "th": "ใบขับขี่",
+      "ms": "Lesen memandu",
+      "id": "Surat izin mengemudi (SIM)",
+      "vi": "Giấy phép lái xe"
+    },
+    "泰國": {
+      "zh-Hans": "泰国",
+      "en": "Thailand",
+      "fil": "Thailand",
+      "th": "ไทย",
+      "ms": "Thailand",
+      "id": "Thailand",
+      "vi": "Thái Lan"
+    },
+    "越南": {
+      "zh-Hans": "越南",
+      "en": "Vietnam",
+      "fil": "Vietnam",
+      "th": "เวียดนาม",
+      "ms": "Vietnam",
+      "id": "Vietnam",
+      "vi": "Việt Nam"
+    },
+    "印尼": {
+      "zh-Hans": "印尼",
+      "en": "Indonesia",
+      "fil": "Indonesia",
+      "th": "อินโดนีเซีย",
+      "ms": "Indonesia",
+      "id": "Indonesia",
+      "vi": "Indonesia"
+    },
+    "馬來西亞": {
+      "zh-Hans": "马来西亚",
+      "en": "Malaysia",
+      "fil": "Malaysia",
+      "th": "มาเลเซีย",
+      "ms": "Malaysia",
+      "id": "Malaysia",
+      "vi": "Malaysia"
+    },
+    "菲律賓": {
+      "zh-Hans": "菲律宾",
+      "en": "Philippines",
+      "fil": "Pilipinas",
+      "th": "ฟิลิปปินส์",
+      "ms": "Filipina",
+      "id": "Filipina",
+      "vi": "Philippines"
+    },
+    "新加坡": {
+      "zh-Hans": "新加坡",
+      "en": "Singapore",
+      "fil": "Singapore",
+      "th": "สิงคโปร์",
+      "ms": "Singapura",
+      "id": "Singapura",
+      "vi": "Singapore"
+    },
+    "日本": {
+      "zh-Hans": "日本",
+      "en": "Japan",
+      "fil": "Japan",
+      "th": "ญี่ปุ่น",
+      "ms": "Jepun",
+      "id": "Jepang",
+      "vi": "Nhật Bản"
+    },
+    "台灣": {
+      "zh-Hans": "台湾",
+      "en": "Taiwan",
+      "fil": "Taiwan",
+      "th": "ไต้หวัน",
+      "ms": "Taiwan",
+      "id": "Taiwan",
+      "vi": "Đài Loan"
+    },
+    "春節活動": {
+      "zh-Hans": "春节活动",
+      "en": "Lunar New Year Promo",
+      "fil": "Promo para sa Lunar New Year",
+      "th": "โปรโมชันตรุษจีน",
+      "ms": "Promosi Tahun Baru Cina",
+      "id": "Promo Tahun Baru Imlek",
+      "vi": "Khuyến mãi Tết Nguyên Đán"
+    },
+    "春節期間完成指定存款,可獲得節慶加碼獎勵。": {
+      "zh-Hans": "春节期间完成指定存款,可获得节庆加码奖励。",
+      "en": "Make a qualifying deposit during the Lunar New Year period to earn festive bonus rewards.",
+      "fil": "Magdeposito ng kwalipikadong halaga sa panahon ng Lunar New Year para makakuha ng festive bonus rewards.",
+      "th": "ฝากเงินตามเงื่อนไขในช่วงตรุษจีนเพื่อรับรางวัลโบนัสเทศกาล",
+      "ms": "Buat deposit yang layak sepanjang tempoh Tahun Baru Cina untuk mendapat ganjaran bonus perayaan.",
+      "id": "Lakukan deposit yang memenuhi syarat selama periode Tahun Baru Imlek untuk mendapat hadiah bonus perayaan.",
+      "vi": "Nạp tiền đủ điều kiện trong dịp Tết để nhận thưởng cộng thêm dịp lễ."
+    },
+    "活動期間內完成指定存款": {
+      "zh-Hans": "活动期间内完成指定存款",
+      "en": "Make a qualifying deposit during the promo period",
+      "fil": "Magdeposito ng kwalipikadong halaga sa panahon ng promo",
+      "th": "ฝากเงินตามเงื่อนไขในช่วงเวลาโปรโมชัน",
+      "ms": "Buat deposit yang layak dalam tempoh promosi",
+      "id": "Lakukan deposit yang memenuhi syarat selama periode promo",
+      "vi": "Nạp tiền đủ điều kiện trong thời gian khuyến mãi"
+    },
+    "完成指定存款": {
+      "zh-Hans": "完成指定存款",
+      "en": "Make a qualifying deposit",
+      "fil": "Magdeposito ng kwalipikadong halaga",
+      "th": "ฝากเงินตามเงื่อนไข",
+      "ms": "Buat deposit yang layak",
+      "id": "Lakukan deposit yang memenuhi syarat",
+      "vi": "Nạp tiền đủ điều kiện"
+    },
+    "活動開始後登入帳號": {
+      "zh-Hans": "活动开始后登录账号",
+      "en": "Log in once the promo starts",
+      "fil": "Mag-log in kapag nagsimula na ang promo",
+      "th": "เข้าสู่ระบบเมื่อโปรโมชันเริ่มต้น",
+      "ms": "Log masuk selepas promosi bermula",
+      "id": "Masuk ke akun setelah promo dimulai",
+      "vi": "Đăng nhập khi khuyến mãi bắt đầu"
+    },
+    "今日簽到": {
+      "zh-Hans": "今日签到",
+      "en": "Daily check-in",
+      "fil": "Check-in ngayong araw",
+      "th": "เช็กอินวันนี้",
+      "ms": "Tanda hadir hari ini",
+      "id": "Absen hari ini",
+      "vi": "Điểm danh hôm nay"
+    },
+    "每日投注挑戰": {
+      "zh-Hans": "每日投注挑战",
+      "en": "Daily betting challenge",
+      "fil": "Daily betting challenge",
+      "th": "ภารกิจเดิมพันรายวัน",
+      "ms": "Cabaran pertaruhan harian",
+      "id": "Tantangan taruhan harian",
+      "vi": "Thử thách cược hằng ngày"
+    },
+    "每日存款": {
+      "zh-Hans": "每日存款",
+      "en": "Daily deposit",
+      "fil": "Daily deposit",
+      "th": "ฝากเงินรายวัน",
+      "ms": "Deposit harian",
+      "id": "Deposit harian",
+      "vi": "Nạp tiền hằng ngày"
+    },
+    "玩不同遊戲": {
+      "zh-Hans": "玩不同游戏",
+      "en": "Play different games",
+      "fil": "Maglaro ng iba-ibang laro",
+      "th": "เล่นเกมที่แตกต่างกัน",
+      "ms": "Main permainan berbeza",
+      "id": "Mainkan game berbeda",
+      "vi": "Chơi các game khác nhau"
+    },
+    "每週投注挑戰": {
+      "zh-Hans": "每周投注挑战",
+      "en": "Weekly betting challenge",
+      "fil": "Weekly betting challenge",
+      "th": "ภารกิจเดิมพันรายสัปดาห์",
+      "ms": "Cabaran pertaruhan mingguan",
+      "id": "Tantangan taruhan mingguan",
+      "vi": "Thử thách cược hằng tuần"
+    },
+    "每週登入": {
+      "zh-Hans": "每周登录",
+      "en": "Weekly log-in",
+      "fil": "Weekly log-in",
+      "th": "เข้าสู่ระบบรายสัปดาห์",
+      "ms": "Log masuk mingguan",
+      "id": "Login mingguan",
+      "vi": "Đăng nhập hằng tuần"
+    },
+    "完成換匯": {
+      "zh-Hans": "完成换汇",
+      "en": "Complete an exchange",
+      "fil": "Kumpletuhin ang isang palitan",
+      "th": "ทำรายการแลกเปลี่ยนให้สำเร็จ",
+      "ms": "Selesaikan pertukaran",
+      "id": "Selesaikan penukaran",
+      "vi": "Hoàn tất đổi tiền"
+    },
+    "簽到次數": {
+      "zh-Hans": "签到次数",
+      "en": "Check-ins",
+      "fil": "Bilang ng check-in",
+      "th": "จำนวนครั้งที่เช็กอิน",
+      "ms": "Bilangan tanda hadir",
+      "id": "Jumlah absen",
+      "vi": "Số lần điểm danh"
+    },
+    "今日有效投注": {
+      "zh-Hans": "今日有效投注",
+      "en": "Valid bets today",
+      "fil": "Valid na taya ngayong araw",
+      "th": "ยอดเดิมพันที่มีผลวันนี้",
+      "ms": "Pertaruhan sah hari ini",
+      "id": "Taruhan valid hari ini",
+      "vi": "Cược hợp lệ hôm nay"
+    },
+    "存款次數": {
+      "zh-Hans": "存款次数",
+      "en": "Deposits",
+      "fil": "Bilang ng deposit",
+      "th": "จำนวนครั้งที่ฝาก",
+      "ms": "Bilangan deposit",
+      "id": "Jumlah deposit",
+      "vi": "Số lần nạp"
+    },
+    "玩過的遊戲": {
+      "zh-Hans": "玩过的游戏",
+      "en": "Games played",
+      "fil": "Mga larong nalaro",
+      "th": "เกมที่เคยเล่น",
+      "ms": "Permainan dimainkan",
+      "id": "Game yang dimainkan",
+      "vi": "Game đã chơi"
+    },
+    "登入天數": {
+      "zh-Hans": "登录天数",
+      "en": "Days logged in",
+      "fil": "Mga araw na naka-log in",
+      "th": "จำนวนวันที่เข้าสู่ระบบ",
+      "ms": "Hari log masuk",
+      "id": "Hari login",
+      "vi": "Số ngày đăng nhập"
+    },
+    "換匯次數": {
+      "zh-Hans": "换汇次数",
+      "en": "Exchanges",
+      "fil": "Bilang ng palitan",
+      "th": "จำนวนครั้งที่แลกเปลี่ยน",
+      "ms": "Bilangan pertukaran",
+      "id": "Jumlah penukaran",
+      "vi": "Số lần đổi tiền"
+    },
+    "次": {
+      "zh-Hans": "次",
+      "en": "times",
+      "fil": "beses",
+      "th": "ครั้ง",
+      "ms": "kali",
+      "id": "kali",
+      "vi": "lần"
+    },
+    "款": {
+      "zh-Hans": "款",
+      "en": "games",
+      "fil": "laro",
+      "th": "เกม",
+      "ms": "permainan",
+      "id": "game",
+      "vi": "game"
+    },
+    "天": {
+      "zh-Hans": "天",
+      "en": "days",
+      "fil": "araw",
+      "th": "วัน",
+      "ms": "hari",
+      "id": "hari",
+      "vi": "ngày"
+    },
+    "如何存款?": {
+      "zh-Hans": "如何存款?",
+      "en": "How do I deposit?",
+      "fil": "Paano mag-deposit?",
+      "th": "ฝากเงินอย่างไร?",
+      "ms": "Bagaimana untuk membuat deposit?",
+      "id": "Bagaimana cara deposit?",
+      "vi": "Nạp tiền như thế nào?"
+    },
+    "到「錢包」選擇幣種與網路或通道,建立存款單後,依單上的資訊完成付款。": {
+      "zh-Hans": "到“钱包”选择币种与网络或通道,建立存款单后,依单上的信息完成付款。",
+      "en": "Go to Wallet, choose a currency and a network or channel, create a deposit order, then pay using the details on the order.",
+      "fil": "Pumunta sa Wallet, piliin ang currency at network o channel, gumawa ng deposit order, at magbayad ayon sa detalye ng order.",
+      "th": "ไปที่กระเป๋าเงิน เลือกสกุลเงินและเครือข่ายหรือช่องทาง สร้างใบฝากเงิน แล้วชำระตามข้อมูลในใบ",
+      "ms": "Pergi ke Dompet, pilih mata wang serta rangkaian atau saluran, cipta pesanan deposit, kemudian bayar mengikut maklumat pada pesanan.",
+      "id": "Buka Dompet, pilih mata uang serta jaringan atau saluran, buat pesanan deposit, lalu bayar sesuai informasi pada pesanan.",
+      "vi": "Vào Ví, chọn tiền tệ và mạng hoặc kênh, tạo lệnh nạp rồi thanh toán theo thông tin trên lệnh."
+    },
+    "如何提款?": {
+      "zh-Hans": "如何提款?",
+      "en": "How do I withdraw?",
+      "fil": "Paano mag-withdraw?",
+      "th": "ถอนเงินอย่างไร?",
+      "ms": "Bagaimana untuk mengeluarkan wang?",
+      "id": "Bagaimana cara menarik dana?",
+      "vi": "Rút tiền như thế nào?"
+    },
+    "到「錢包」的提款分頁,需先通過身分驗證並選擇提款地址。": {
+      "zh-Hans": "到“钱包”的提款分页,需先通过身份验证并选择提款地址。",
+      "en": "Open the Withdraw tab in Wallet. You must pass identity verification first and choose a withdrawal address.",
+      "fil": "Buksan ang Withdraw tab sa Wallet. Kailangan munang makapasa sa identity verification at pumili ng withdrawal address.",
+      "th": "ไปที่แท็บถอนเงินในกระเป๋าเงิน ต้องผ่านการยืนยันตัวตนและเลือกที่อยู่ถอนเงินก่อน",
+      "ms": "Buka tab Pengeluaran di Dompet. Anda perlu lulus pengesahan identiti dan memilih alamat pengeluaran terlebih dahulu.",
+      "id": "Buka tab Penarikan di Dompet. Anda harus lolos verifikasi identitas dan memilih alamat penarikan terlebih dahulu.",
+      "vi": "Vào tab Rút tiền trong Ví. Cần xác minh danh tính và chọn địa chỉ rút trước."
+    },
+    "為何需要身分驗證?": {
+      "zh-Hans": "为何需要身份验证?",
+      "en": "Why is identity verification required?",
+      "fil": "Bakit kailangan ang identity verification?",
+      "th": "ทำไมต้องยืนยันตัวตน?",
+      "ms": "Mengapa pengesahan identiti diperlukan?",
+      "id": "Mengapa verifikasi identitas diperlukan?",
+      "vi": "Vì sao cần xác minh danh tính?"
+    },
+    "這是合規要求,提款前需先完成身分驗證。": {
+      "zh-Hans": "这是合规要求,提款前需先完成身份验证。",
+      "en": "This is a compliance requirement. You must complete identity verification before withdrawing.",
+      "fil": "Ito ay requirement sa compliance. Kailangang kumpletuhin ang identity verification bago mag-withdraw.",
+      "th": "เป็นข้อกำหนดด้านการปฏิบัติตามกฎระเบียบ ต้องยืนยันตัวตนให้เสร็จก่อนถอนเงิน",
+      "ms": "Ini keperluan pematuhan. Anda mesti melengkapkan pengesahan identiti sebelum mengeluarkan wang.",
+      "id": "Ini persyaratan kepatuhan. Anda harus menyelesaikan verifikasi identitas sebelum menarik dana.",
+      "vi": "Đây là yêu cầu tuân thủ. Bạn cần hoàn tất xác minh danh tính trước khi rút tiền."
+    },
+    "如何參加活動?": {
+      "zh-Hans": "如何参加活动?",
+      "en": "How do I join a promotion?",
+      "fil": "Paano sumali sa promo?",
+      "th": "เข้าร่วมโปรโมชันอย่างไร?",
+      "ms": "Bagaimana untuk menyertai promosi?",
+      "id": "Bagaimana cara ikut promo?",
+      "vi": "Tham gia khuyến mãi như thế nào?"
+    },
+    "進入活動詳情頁,按「立即參加」即可。": {
+      "zh-Hans": "进入活动详情页,按“立即参加”即可。",
+      "en": "Open the promotion details page and tap Join now.",
+      "fil": "Buksan ang pahina ng detalye ng promo at i-tap ang Sumali na.",
+      "th": "เปิดหน้ารายละเอียดโปรโมชันแล้วกดเข้าร่วมทันที",
+      "ms": "Buka halaman butiran promosi dan tekan Sertai sekarang.",
+      "id": "Buka halaman detail promo lalu tekan Ikut sekarang.",
+      "vi": "Vào trang chi tiết khuyến mãi và bấm Tham gia ngay."
+    },
+    "忘記密碼怎麼辦?": {
+      "zh-Hans": "忘记密码怎么办?",
+      "en": "What if I forget my password?",
+      "fil": "Paano kung nakalimutan ko ang password?",
+      "th": "ลืมรหัสผ่านต้องทำอย่างไร?",
+      "ms": "Bagaimana jika saya lupa kata laluan?",
+      "id": "Bagaimana jika lupa kata sandi?",
+      "vi": "Quên mật khẩu thì làm sao?"
+    },
+    "在登入視窗點「忘記密碼?」,依步驟重設密碼。": {
+      "zh-Hans": "在登录窗口点“忘记密码?”,按步骤重设密码。",
+      "en": "In the log-in window, tap Forgot password and follow the steps to reset it.",
+      "fil": "Sa log-in window, i-tap ang Nakalimutan ang password at sundin ang mga hakbang para i-reset.",
+      "th": "ในหน้าต่างเข้าสู่ระบบ กดลืมรหัสผ่าน แล้วทำตามขั้นตอนเพื่อรีเซ็ต",
+      "ms": "Dalam tetingkap log masuk, tekan Lupa kata laluan dan ikut langkah untuk menetapkan semula.",
+      "id": "Di jendela login, tekan Lupa kata sandi lalu ikuti langkah untuk mengatur ulang.",
+      "vi": "Trong cửa sổ đăng nhập, bấm Quên mật khẩu và làm theo các bước để đặt lại."
+    },
+    "VIP 怎麼升級?": {
+      "zh-Hans": "VIP 怎么升级?",
+      "en": "How do I level up my VIP?",
+      "fil": "Paano mag-level up ang VIP?",
+      "th": "อัปเกรด VIP อย่างไร?",
+      "ms": "Bagaimana untuk menaik taraf VIP?",
+      "id": "Bagaimana cara naik level VIP?",
+      "vi": "Nâng cấp VIP như thế nào?"
+    },
+    "經驗值累積到門檻即可升級,詳見 VIP 頁。": {
+      "zh-Hans": "累积经验即可升级,详见 VIP 页。",
+      "en": "Earn enough experience to level up. See the VIP page for details.",
+      "fil": "Mag-ipon ng sapat na experience para mag-level up. Tingnan ang VIP page para sa detalye.",
+      "th": "สะสมค่าประสบการณ์ให้ครบก็อัปเกรดได้ ดูรายละเอียดที่หน้า VIP",
+      "ms": "Kumpul pengalaman yang mencukupi untuk naik taraf. Lihat halaman VIP untuk butiran.",
+      "id": "Kumpulkan pengalaman yang cukup untuk naik level. Lihat halaman VIP untuk detail.",
+      "vi": "Tích lũy đủ kinh nghiệm là lên cấp. Xem chi tiết ở trang VIP."
     }
   });
 })(window);

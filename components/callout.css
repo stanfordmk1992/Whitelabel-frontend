@@ -5,3 +5,6 @@
 .ui-callout__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ui-callout__text span { font-size: var(--fs-12); color: var(--text-secondary); }
 @media (max-width: 559px) { .ui-callout { flex-wrap: wrap; } .ui-callout__text { flex-basis: calc(100% - 44px); } .ui-callout .ui-btn { margin-left: 34px; } }
+/* 條列變體(REQ-0059):圖示對齊標題那一行,說明一條一行 */
+.ui-callout--list { align-items: flex-start; }
+.ui-callout__list { margin: 0; padding-left: var(--space-4); list-style: disc; display: grid; gap: 2px; font-size: var(--fs-12); color: var(--text-secondary); overflow-wrap: anywhere; }

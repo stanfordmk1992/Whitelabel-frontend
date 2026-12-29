@@ -31,7 +31,10 @@
     function pick(l) {
       m.close();
       if (l.code === UI.i18n.get()) { UI.i18n.set(l.code); return; } /* 目前語言:只關閉並記住 */
-      if (UI.i18n.set(l.code)) UI.toast(UI.t('lang.switched', '已切換為 {name}', { name: l.name }));
+      if (UI.i18n.set(l.code)) {
+        if (UI.track) UI.track('language_switch', { locale: l.code });
+        UI.toast(UI.t('lang.switched', '已切換為 {name}', { name: l.name }));
+      }
     }
     m = UI.modal({ title: UI.t('lang.title', '選擇語言'), body: h('div', null, rows) });
   };

@@ -36,9 +36,46 @@
 .inv th, .inv td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--glass-border); vertical-align: top; }
 .inv th { color: var(--text-muted); font-size: var(--fs-12); font-weight: 600; }
 .inv-demo { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-4); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-surface); }
+/* 組件庫(REQ-0070):只做示範的版面,不改寫任何組件 */
+.cl-index { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.cl-list { display: grid; gap: var(--space-8); min-width: 0; }
+.cl-sec { display: grid; gap: var(--space-3); min-width: 0; padding-top: var(--space-4); border-top: 1px solid var(--glass-border); scroll-margin-top: var(--space-2); }
+.cl-sec__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.cl-sec__api, .cl-sec__file { padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--glass-surface); border: 1px solid var(--glass-border); color: var(--text-muted); font-size: var(--fs-12); }
+.cl-sec__meta { color: var(--text-secondary); font-size: var(--fs-12); overflow-wrap: anywhere; }
+.cl-sec__body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-3); align-items: start; min-width: 0; }
+.cl-demo { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--glass-border); border-radius: var(--radius-md); background: var(--glass-surface); }
+.cl-demo__stage { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; min-width: 0; }
+.cl-demo--full { grid-column: 1 / -1; }
+.cl-demo__stage--col { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.cl-demo__cap { color: var(--text-muted); font-size: var(--fs-12); overflow-wrap: anywhere; }
+.cl-box { max-width: 100%; min-width: 0; }
+.cl-wide { width: 100%; min-width: 0; }
+.cl-contain { container-type: inline-size; padding-top: var(--space-6); } /* 輪播自帶「鋪滿內容區」的負邊距(以容器寬計算);這裡設成自己的容器,示範就留在方框內 */
+@media (max-width: 959px) { .cl-contain { padding-inline: var(--space-4); } }
+.cl-nav { display: grid; gap: var(--space-1); }
+.cl-stack { display: flex; gap: var(--space-2); width: 100%; max-width: 320px; }
+.cl-stack > * { flex: 1; }
+.cl-ratio { width: 100%; overflow: hidden; border-radius: var(--radius-md); }
+.cl-ratio--tile { aspect-ratio: 2 / 3; }
+.cl-ratio--promo { aspect-ratio: 16 / 9; }
+.cl-ratio--entry { aspect-ratio: 2 / 1; }
+.cl-ratio--banner { aspect-ratio: 3 / 1; }
+.cl-icon { display: grid; justify-items: center; gap: var(--space-1); width: 72px; color: var(--text-primary); }
+.cl-icon small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); font-size: var(--fs-12); }
+.cl-chip { min-height: 180px; }
+.cl-coins { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+/* 模擬視窗:有 transform 的外框會成為固定定位子孫的定位基準,浮動組件留在框內 */
+.cl-frame { position: relative; transform: translateZ(0); overflow: hidden; border: 1px dashed var(--glass-border-strong); border-radius: var(--radius-md); }
+.cl-frame--fab { width: 140px; height: 120px; }
+.cl-frame--side { width: var(--sidebar-w); height: 520px; }
+.cl-frame--side-collapsed { width: var(--sidebar-w-collapsed); }
+.cl-frame--side .sidebar { display: flex; width: 100%; }
+.cl-side { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; min-height: 0; padding: var(--space-3); overflow: hidden; background: var(--glass-surface); } /* 同 base.css 的 .sidebar 版面,但不掛 .sidebar,才不會吃到收合規則 */
 
 .auth-form { display: grid; gap: var(--space-3); }
 .auth-note { font-size: var(--fs-12); color: var(--text-muted); }
+.deposit-hint { margin: 0; font-size: var(--fs-12); color: var(--text-muted); overflow-wrap: anywhere; } /* 存款表單的上下限與確認數提示(REQ-0059);外觀同 .auth-note,另用類別避免被既有測試當成說明文字 */
 .auth-code__title { font-size: var(--fs-16); font-weight: 700; }
 .auth-code__acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 /* 二次驗證視窗(REQ-0033):QR 碼示意圖置中、金鑰與複製鈕同一列;窄螢幕不溢出 */
@@ -62,6 +99,12 @@
 .search-results { display: grid; gap: var(--space-4); }
 
 .page--narrow { max-width: 720px; width: 100%; margin: 0 auto; }
+/* 交易紀錄、投注紀錄(REQ-0058):頁籤與兩個下拉並排成一組、清單與載入更多的間距(只排版) */
+.rec-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.rec-filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.rec-more { margin-top: var(--space-4); }
+.rec-more:empty { display: none; }
+.rec-profit--success { color: var(--text-success); }
 .li-group { border-top: 1px solid var(--glass-border); }
 .cta-row { display: flex; margin-top: var(--space-3); }
 .grid-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
@@ -85,12 +128,16 @@
 .wallet-body { display: grid; gap: var(--space-4); }
 .wallet-sum { display: grid; gap: var(--space-1); }
 .wallet-sum strong { font-size: var(--fs-32); line-height: 1.2; }
+.wallet-sum--coin strong { display: flex; align-items: center; gap: var(--space-2); white-space: nowrap; } /* 彈窗上方的當前幣種餘額:圖標+數字一行(合併估值不加這個修飾類別,保留代碼) */
 .wallet-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
 .wallet-body .cur-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* PC 錢包彈窗(內容區寬 446px):幣種卡片一列兩張 */
 .exchange-form { display: grid; gap: var(--space-3); }
 .exchange-preview { display: grid; gap: var(--space-1); padding: var(--space-3); background: var(--glass-raised); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
 .exchange-preview strong { font-size: var(--fs-18); }
 .wallet-acts--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 錢包頁頂部操作區(REQ-0084):寬 960 以上一列三顆;959 以下第一列存款、換匯各半,第二列提款整列 */
+@media (max-width: 959px) { .wallet-acts--page { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wallet-acts--page > :nth-child(3) { grid-column: 1 / -1; } }
+.wallet-form { display: grid; gap: var(--space-3); } /* 錢包頁表單區:標題(SectionHeader)加表單 */
 
 /* VIP 俱樂部:會員摘要卡、等級區(軌道加特權面板)、規則說明(只做排版,元件外觀沿用共用元件;等級卡見 vip-level-card.css、特權面板見 vip-perk-panel.css) */
 .vip-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -148,3 +195,62 @@
   .game-main__head .page-title { font-size: var(--fs-20); }
   .game-actions { grid-column: 1 / -1; }
 }
+/* 事件檢視頁(REQ-0073,開發用):篩選列與筆數、漏斗區塊的間距(只排版;外觀走組件) */
+.ev-page { display: grid; gap: var(--space-4); align-content: start; }
+.ev-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
+@media (max-width: 599px) { .ev-controls { grid-template-columns: minmax(0, 1fr); } .ev-controls > * { min-width: 0; justify-self: start; } }
+.ev-count { margin: var(--space-2) 0; color: var(--text-secondary); font-size: var(--fs-12); }
+.ev-funnel { margin-bottom: var(--space-4); }
+.ev-body { min-width: 0; overflow-wrap: anywhere; }
+
+/* 存款單頁(REQ-0059):資訊列沿用 ListItem detail,示意 QR 是程式畫的固定圖樣(不是組件),示範控制沿用 .wallet-card 外框 */
+.deposit-page { display: grid; gap: var(--space-4); min-width: 0; }
+.deposit-qr { display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
+.deposit-qr__grid { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); width: 168px; max-width: 100%; aspect-ratio: 1; padding: var(--space-2); background: var(--bg-raised); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.deposit-qr__cell--on { background: var(--text-primary); }
+.deposit-qr__cap { font-size: var(--fs-12); color: var(--text-muted); text-align: center; }
+.deposit-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.deposit-demo__title { margin: 0; font-size: var(--fs-12); font-weight: 700; color: var(--text-warning); overflow-wrap: anywhere; }
+
+/* 提款(REQ-0060):提款分頁、確認與新增地址的彈窗表單、地址簿頁;提款單頁沿用上面存款單頁的類別 */
+.withdraw-pane { display: grid; gap: var(--space-4); min-width: 0; }
+.withdraw-form { display: grid; gap: var(--space-4); min-width: 0; }
+.withdraw-manage { margin: 0; font-size: var(--fs-12); text-align: right; }
+.withdraw-addresses { display: grid; gap: var(--space-4); min-width: 0; }
+
+/* 身分驗證三頁(REQ-0061):總覽、個人資料表單、身分證明三步;示範控制沿用存款單頁的 .wallet-card deposit-demo 外框。類別一律用 verify- 開頭 */
+.verify-page { display: grid; gap: var(--space-6); min-width: 0; }
+.verify-form { display: grid; gap: var(--space-4); min-width: 0; }
+.verify-note { margin: 0; font-size: var(--fs-12); color: var(--text-secondary); overflow-wrap: anywhere; }
+.verify-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+
+/* 示意遊戲頁(REQ-0065):載入畫面與示意遊戲畫面;類別一律用 play- 開頭 */
+.play { gap: var(--space-4); }
+.play-load { display: grid; justify-items: center; gap: var(--space-4); width: 100%; max-width: 360px; margin: 0 auto; min-width: 0; }
+.play-art { width: 160px; max-width: 60%; aspect-ratio: 845 / 1184; overflow: hidden; background: var(--bg-raised); border-radius: var(--radius-lg); }
+.play-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.play-info { display: grid; gap: var(--space-1); justify-items: center; text-align: center; min-width: 0; }
+.play-info .page-title, .play-info .page-lead { margin: 0; overflow-wrap: anywhere; }
+.play-bar { width: 100%; min-width: 0; }
+.play-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.play-balance { font-weight: 700; overflow-wrap: anywhere; }
+.play-stage { overflow: hidden; background: var(--bg-raised); border-radius: var(--radius-lg); height: min(68vh, 560px); }
+.play-stage > .play-art { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.play-stage > .play-art > img { object-fit: contain; }
+.play-note { margin: 0; text-align: center; font-size: var(--fs-12); color: var(--text-muted); overflow-wrap: anywhere; }
+
+/* 任務清單頁(REQ-0067):類別一律用 quest- 開頭;任務列直接放在 .quest-list(不用獎勵面板的內捲容器) */
+.quest-summary { margin: 0; font-size: var(--fs-12); color: var(--text-secondary); }
+.quest-list { display: grid; gap: var(--space-2); min-width: 0; }
+
+/* 活動詳情的進度區塊(REQ-0068) */
+.promo-progress { display: grid; gap: var(--space-3); min-width: 0; margin-bottom: var(--space-3); }
+.promo-progress__reward, .promo-progress__done { margin: 0; font-size: var(--fs-12); color: var(--text-secondary); overflow-wrap: anywhere; }
+
+/* 客服對話視窗(REQ-0066):訊息區固定高度自己捲動;類別一律用 support- 開頭 */
+.support-chat { display: grid; gap: var(--space-3); min-width: 0; }
+.support-topic { display: flex; }
+.support-log { display: grid; align-content: start; gap: var(--space-2); height: clamp(200px, 40vh, 380px); overflow-y: auto; padding: var(--space-1); min-width: 0; }
+.support-faqs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.support-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
+@media (min-width: 960px) { .support-log { height: calc(100dvh - 330px); min-height: 200px; } }

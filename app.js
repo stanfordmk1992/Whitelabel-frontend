@@ -4,7 +4,7 @@
    手機底部導航固定 5 項:選單、娛樂城、體育、活動、個人中心(首頁一律點 Logo)。登出只在個人中心。
    PC 側導航(最上面直接是大類入口,Logo 在頂部列):大類入口 8 格(233)、主清單 11 項、底部深淺色與語言(UI.sideNav);展開或收合由頁面決定(首頁展開、其他頁收合成窄欄,UI.lobby.sideCollapsed);收合時滑鼠滑過或鍵盤聚焦浮出(REQ-0025)。
    手機點底部「選單」從左側滑出 H5 側導航(features/menu.js)。目前頁標示由 UI.lobby.active() 判定,PC 側導航、H5 側導航、手機底部導航各自標示(R-12);PC 頂部列的個人中心圖示由 UI.lobby.activeTop() 判定(REQ-0010 R-06)。
-   浮動按鈕群組(fab 組件)只有一顆客服(全站、手機與桌面,放在 .main 內;點了提示即將開放),只建立一次。獎勵入口的數量含「今天還沒簽到」(UI.rewards.pendingCount)。 */
+   浮動按鈕群組(fab 組件)只有一顆客服(全站、手機與桌面,放在 .main 內;點了開客服對話視窗 Features.openSupport,REQ-0066),只建立一次。獎勵入口的數量含「今天還沒簽到」(UI.rewards.pendingCount)。 */
 (function () {
   const { h } = UI;
   const app = document.getElementById('app');
@@ -18,6 +18,7 @@
     theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('demo-theme', theme); } catch (e) { /* 忽略 */ }
+    if (UI.track) UI.track('theme_switch', { 'demo-theme': theme });
     UI.sideTools.repaintAll();
     if (currentPath() === '/tokens') route();
   };
@@ -41,15 +42,27 @@
   searchBox.classList.add('topbar__search');
   searchBox.querySelector('.ui-input__field').addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    const q = e.target.value.trim(); location.hash = '#/search' + (q ? '?q=' + encodeURIComponent(q) : '');
+    const q = e.target.value.trim();
+    if (q && UI.track) UI.track('search_submit', { keyword: q });
+    location.hash = '#/search' + (q ? '?q=' + encodeURIComponent(q) : '');
   });
 
   /* 頂部列:Logo / 錢包、存款、獎勵(會員)或登入註冊(訪客)/ 通知中心 */
   const actions = h('div', { class: 'topbar__actions' });
   const logo = UI.logo({ variant: 'top' }); /* 無障礙名稱隨語言更新(onChange 內 setAttribute) */
+  const spacer = h('div', { class: 'topbar__spacer' });
   const topbar = h('header', { class: 'topbar' },
     logo, searchBox,
-    h('div', { class: 'topbar__spacer' }), actions);
+    spacer, actions);
+  /* 錢包標籤的顯示級別(REQ-0083 R-08):每次重畫頂部列、視窗寬度改變、字型載入完成後,從第 0 級重新判斷,放不下(填充區 .topbar__spacer 寬度不大於 0.5px)才升一級;
+     就地改原節點,不重建標籤。定級邏輯在 UI.walletChip.fit(不碰版面),量測在這裡傳入;頂部列沒有版面(寬 0)時不判斷 */
+  function fitChip() {
+    const chip = actions.querySelector('.ui-wallet-group');
+    if (!chip || !topbar.offsetWidth) return;
+    UI.walletChip.fit(chip, () => spacer.getBoundingClientRect().width <= 0.5);
+  }
+  let fitQueued = false;
+  function queueFit() { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; fitChip(); }); }
   /* 獎勵入口:只建立一次(R-09),重畫頂部列時沿用同一顆,只更新數量與輔助名稱;aria-expanded 由 features/rewards.js 開關面板時維護 */
   const rewardBtn = UI.button({ icon: 'medal', variant: 'ghost', ariaLabel: UI.t('reward.label', '獎勵'), onClick: () => Features.openRewards() });
   rewardBtn.setAttribute('aria-expanded', 'false');
@@ -75,10 +88,11 @@
     const bell = UI.button({ icon: 'bell', variant: 'ghost', ariaLabel: UI.t('topbar.bell', '通知中心'), dot: Features.hasUnread(), onClick: () => Features.openNotifications(paintTop) });
     /* 順序:會員 錢包、獎勵、個人中心、通知中心;訪客 登入、註冊、通知中心(個人中心圖示訪客不放進頂部列,通知中心永遠在最右) */
     actions.replaceChildren(...(s.loggedIn
-      ? [UI.walletChip({ amount: s.wallets[s.currency]?.cash ?? 0, code: s.currency, onClick: () => Features.openWalletEntry(), onDeposit: () => Features.openWallet('deposit'),
+      ? [UI.walletChip({ amount: Features.walletBalance(s.currency), code: s.currency, onClick: () => Features.openWalletEntry(), onDeposit: () => Features.openWallet('deposit'),
         menu: Features.walletRows({ onSelect: pickCurrency }), menuClosed }), paintRewardEntry(), meBtn, bell]
       : [UI.button({ label: UI.t('auth.login', '登入'), variant: 'secondary', size: 'sm', onClick: () => Features.openAuth('login') }),
         UI.button({ label: UI.t('auth.register', '註冊'), size: 'sm', onClick: () => Features.openAuth('register') }), bell]));
+    fitChip();
   }
 
   /* 手機底部導航 */
@@ -97,7 +111,7 @@
   let footer = UI.footer(); /* 頁尾:所有頁面共用一個(REQ-0007);切換語言時重建並換掉舊的(REQ-0047),全站永遠只有一個 */
   const scroller = h('div', { class: 'scroller', id: 'scroller' }, view, footer);
   /* 浮動按鈕群組:全站只有客服一顆;放在 .main 內、捲動區之後(手機才會落在底部導航上方),只建立一次、不跟登入狀態重畫 */
-  const floating = UI.fabGroup([{ label: () => UI.t('fab.support', '客服'), icon: 'headset', onClick: UI.soon('線上客服') }]);
+  const floating = UI.fabGroup([{ label: () => UI.t('fab.support', '客服'), icon: 'headset', onClick: () => Features.openSupport({ entry: 'fab' }) }]); /* 包箭頭函式:否則點擊事件物件會被當成選項 */
   app.append(topbar, sidebar, h('div', { class: 'main' }, scroller, floating), bottom);
 
   /* 路由 */
@@ -125,29 +139,61 @@
     'VIP 俱樂部': () => UI.t('nav.vip', 'VIP 俱樂部'),
     '個人中心': () => UI.t('nav.profile', '個人中心'),
     '身分驗證': () => UI.t('route.kyc', '身分驗證'),
+    '個人資料': () => UI.t('route.kyc.basic', '個人資料'),
+    '身分證明': () => UI.t('kyc.l2.title', '身分證明'),
     '設定': () => UI.t('route.settings', '設定'),
+    '帳號資料': () => UI.t('route.profile', '帳號資料'),
+    '存款單': () => UI.t('route.deposit', '存款單'),
+    '提款單': () => UI.t('route.withdraw', '提款單'),
+    '提款地址簿': () => UI.t('route.withdraw.addresses', '提款地址簿'),
+    '交易紀錄': () => UI.t('me.tx', '交易紀錄'),
+    '投注紀錄': () => UI.t('me.bets', '投注紀錄'),
     '品牌簡介': () => UI.t('route.about', '品牌簡介'),
+    '示意遊戲': () => UI.t('route.play', '示意遊戲'),
+    '挑戰': () => UI.t('lobby.quest', '挑戰'),
   };
   function route() {
     track();
     const [path, qs] = (location.hash.slice(1) || '/home').split('?');
     const params = new URLSearchParams(qs || '');
+    /* 邀請連結(REQ-0079 79-R-10):?ref= 去空白後是英數字 4~20 碼才存進記憶體 UI.state.invite_code(覆蓋舊值),空或不符就忽略、不清舊值;不寫瀏覽器儲存 */
+    const ref = (params.get('ref') || '').trim();
+    if (ref && Features.isInviteCode && Features.isInviteCode(ref)) {
+      UI.state.invite_code = ref;
+      /* 存進記憶體後把 ref 從網址拿掉(只改網址、不觸發換頁),否則註冊成功清空邀請碼後,下一次換頁又會從網址讀回來 */
+      params.delete('ref'); const rest = params.toString();
+      history.replaceState(null, '', '#' + path + (rest ? '?' + rest : ''));
+    }
+    /* 埋點(REQ-0073):建頁之前登記路徑與新進入;路徑和上一次不同才記頁面瀏覽,所以它排在該頁自己的事件之前 */
+    if (UI.track && UI.track.route(path, location.hash)) UI.track('page_view');
     let page, title = '首頁';
+    if (Features.kyc && (path !== '/kyc/identity' || !UI.state.loggedIn)) Features.kyc.clearDraft(); /* 身分證明的照片草稿:離開該頁或登出就清空並釋放(REQ-0061 FP-10);換語言重畫時還在該頁,不清 */
     if (path === '/games') { page = Pages.games(params); title = UI.lobby.title(UI.lobby.normalize(params)); }
     else if (path === '/search') { page = Pages.search(params); title = '搜尋遊戲'; }
     else if (path.startsWith('/game/')) { page = Pages.game(path.split('/')[2]); title = '遊戲介紹'; }
+    else if (path.startsWith('/play/')) { page = Pages.play(path.split('/')[2], params); title = '示意遊戲'; }
+    else if (path === '/quests') { page = Pages.quests(); title = '挑戰'; }
     else if (path === '/promos') { page = Pages.promos(); title = '活動中心'; }
     else if (path.startsWith('/promos/')) { page = Pages.promoDetail(path.split('/')[2]); title = '活動詳情'; }
     else if (path === '/providers') { page = Pages.providers(params); title = '供應商'; }
     else if (path === '/news') { page = Pages.news(); title = '最新消息'; }
     else if (path === '/wallet') { page = Pages.wallet(params); title = '我的錢包'; }
+    else if (path.startsWith('/deposit/')) { let code = path.split('/')[2] || ''; try { code = decodeURIComponent(code); } catch (e) { /* 無效編碼:當作找不到 */ } page = Pages.deposit(code); title = '存款單'; }
+    else if (path.startsWith('/withdraw/')) { let code = path.split('/')[2] || ''; try { code = decodeURIComponent(code); } catch (e) { /* 無效編碼:當作找不到 */ } page = Pages.withdraw(code); title = '提款單'; }
+    else if (path === '/withdraw-addresses') { page = Pages.withdrawAddresses(); title = '提款地址簿'; }
     else if (path === '/agent' || path === '/invite') { page = Pages.agent(); title = '代理計畫'; }
     else if (path === '/vip') { page = Pages.vip(); title = 'VIP 俱樂部'; }
     else if (path === '/me') { page = Pages.me(); title = '個人中心'; }
     else if (path === '/kyc') { page = Pages.kyc(); title = '身分驗證'; }
+    else if (path === '/kyc/basic') { page = Pages.kycBasic(); title = '個人資料'; }
+    else if (path === '/kyc/identity') { page = Pages.kycIdentity(); title = '身分證明'; }
     else if (path === '/settings') { page = Pages.settings(); title = '設定'; }
+    else if (path === '/profile') { page = Pages.profile(); title = '帳號資料'; }
+    else if (path === '/transactions') { page = Pages.transactions(); title = '交易紀錄'; }
+    else if (path === '/bets') { page = Pages.bets(); title = '投注紀錄'; }
     else if (path === '/about') { page = Pages.about(); title = '品牌簡介'; }
     else if (path.startsWith('/doc/')) { let code = path.split('/')[2] || ''; try { code = decodeURIComponent(code); } catch (e) { /* 無效編碼:當作找不到 */ } const d = (MOCK.docs || []).find((x) => x.doc_id === code); page = Pages.doc(code); title = d ? UI.td(d.title) : UI.t('route.doc', '文件'); }
+    else if (path === '/events') { page = Pages.events(); title = 'Events (dev)'; }
     else if (path === '/tokens') { page = Pages.tokens(); title = 'Token 與元件'; }
     else { page = Pages.home(); }
     view.replaceChildren(page);
@@ -193,6 +239,8 @@
   /* 鎖定縮放:iOS Safari 會忽略 user-scalable=no,另外擋掉雙指與雙擊縮放手勢 */
   ['gesturestart', 'gesturechange'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
   window.addEventListener('hashchange', route);
+  window.addEventListener('resize', queueFit);
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(queueFit); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', queueFit); }
   Features.onAuthChange(() => { paintTop(); route(); });
   Features.onWalletChange(() => { paintTop(); });
   paintTop(); route();

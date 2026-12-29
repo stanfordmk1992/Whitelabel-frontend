@@ -13,10 +13,11 @@ Pages.me = function () {
     h('header', null, h('h1', { class: 'page-title' }, UI.t('nav.profile', '個人中心'))),
     UI.memberCard(),
     group(UI.t('me.group.account', '帳戶'), [
-      UI.listItem({ icon: 'receipt', title: UI.t('me.tx', '交易紀錄'), iconVariant: 'solid', onClick: UI.soon('交易紀錄') }),
-      UI.listItem({ icon: 'clock', title: UI.t('me.bets', '投注紀錄'), iconVariant: 'solid', onClick: UI.soon('投注紀錄') })]),
+      UI.listItem({ icon: 'user', title: UI.t('route.profile', '帳號資料'), iconVariant: 'solid', href: '#/profile' }),
+      UI.listItem({ icon: 'receipt', title: UI.t('me.tx', '交易紀錄'), iconVariant: 'solid', href: '#/transactions' }),
+      UI.listItem({ icon: 'clock', title: UI.t('me.bets', '投注紀錄'), iconVariant: 'solid', href: '#/bets' })]),
     group(UI.t('me.group.security', '安全與合規'), [
-      UI.listItem({ icon: 'idcard', title: UI.t('route.kyc', '身分驗證'), iconVariant: 'solid', href: '#/kyc', trailing: UI.badge({ label: m.kyc_level >= m.kyc_required ? UI.t('member.verified', '已驗證') : UI.t('member.unverified', '待驗證'), tone: m.kyc_level >= m.kyc_required ? 'new' : 'neutral' }) }),
+      UI.listItem({ icon: 'idcard', title: UI.t('route.kyc', '身分驗證'), iconVariant: 'solid', href: '#/kyc', trailing: UI.badge({ label: Features.kyc.isVerified() ? UI.t('member.verified', '已驗證') : UI.t('member.unverified', '待驗證'), tone: Features.kyc.isVerified() ? 'new' : 'neutral' }) }),
       UI.listItem({ icon: 'lock', title: UI.t('route.settings', '設定'), iconVariant: 'solid', href: '#/settings' })]),
     UI.button({ label: UI.t('auth.logout', '登出'), icon: 'logout', variant: 'secondary', size: 'lg', full: true, onClick: Features.confirmLogout }));
 };

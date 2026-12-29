@@ -3,3 +3,7 @@
 .ui-badge--brand { background: var(--action-primary); border-color: var(--action-primary); color: var(--action-primary-text); }
 .ui-badge--hot { background: var(--hot); border-color: var(--hot); color: var(--hot-text); }
 .ui-badge--new { background: var(--success); border-color: var(--success); color: var(--on-status-text); }
+/* REQ-0058:狀態色調,三條各自獨立的規則;文字固定用 --on-status-text(深淺色對比度都達 4.5)。`new` 的意思是「新」,狀態一律用 success */
+.ui-badge--success { background: var(--success); border-color: var(--success); color: var(--on-status-text); }
+.ui-badge--warning { background: var(--warning); border-color: var(--warning); color: var(--on-status-text); }
+.ui-badge--danger { background: var(--danger); border-color: var(--danger); color: var(--on-status-text); }

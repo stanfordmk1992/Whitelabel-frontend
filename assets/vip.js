@@ -71,7 +71,7 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(String(str || ''));
     return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
   };
-  const periodDays = (d) => { const n = Math.floor(Number(d)); return Number.isFinite(n) ? Math.max(1, Math.min(90, n)) : 30; };
+  const periodDays = (d) => { const n = Math.floor(Number(d)); return Number.isFinite(n) && n >= 1 ? Math.min(90, n) : 30; };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes(), d.getSeconds());
   const periodEnd = (startStr, days, now) => {
     const start = parseLocal(startStr); if (!start) return null;
@@ -100,11 +100,11 @@
       when: i === 0 ? UI.t('vip.rule.demote.first', '第 1 次') : i === a.length - 1 ? UI.t('vip.rule.demote.last', '連續第 {n} 次起', { n: i + 1 }) : UI.t('vip.rule.demote.mid', '連續第 {n} 次', { n: i + 1 }),
       keep: r === 0 ? UI.t('vip.rule.demote.zero', '歸零') : UI.t('vip.rule.demote.keep', '保留 {ratio}', { ratio: ratioPct(r) }),
     })));
-    const streak = c.checkin_streak_bonus || [];
+    const streak = [...new Set(rewards().filter((r) => r.days > 0).map((r) => r.days))].sort((x, y) => x - y); /* REQ-0078 R-10:天數讀簽到額外獎勵的 days */
     const decay = c.settle_decay || 0;
     return [
       UI.t('vip.rule.source', '經驗來源:有效投注流水、存款、參加活動、簽到、邀請好友都能累積經驗;各項的換算比例由平台設定。'),
-      streak.length ? UI.t('vip.rule.streak', '連續簽到滿 {days} 天,另得額外經驗。', { days: joinList(streak.map((b) => b.days)) }) : null,
+      streak.length ? UI.t('vip.rule.streak', '每天簽到得 {exp} 點經驗;本月簽到滿 {days} 天,另得額外獎勵與經驗。', { exp: CHECKIN_DAILY_EXP, days: joinList(streak) }) : null,
       UI.t('vip.rule.invite', '邀請好友:每位被邀請人只獎勵一次;被邀請人累積流水達 {turnover} {cur}、累積充值達 {deposit} {cur}(兩者都要達到)才算邀請成功,邀請人數沒有上限。', { turnover: fmtExp(c.invite_valid_turnover), cur, deposit: fmtExp(c.invite_valid_deposit) }),
       UI.t('vip.rule.upgrade', '升級:經驗滿即升級,超出的部分帶入新等級,可連升多級。'),
       UI.t('vip.rule.settle', '結算:每 {days} 天結算一次(以會員自己的週期計),升級時重新起算一期。', { days: periodDays(c.period_days) }),
@@ -157,23 +157,72 @@
       percent: expPercent(vip.exp, max), keep: keepState(vip.exp, vip.level), markPct: keepMarkPct(vip.level),
       end: settleEnd(vip, now || new Date()), sources: src, sourcesTotal: Object.values(src).reduce((s, n) => s + n, 0) };
   };
-  const claimable = () => (MOCK.vipRewards || []).filter((r) => r.status === 'claimable');
-
-  /* 領取(REQ-0004 R-01、R-02;領取邏輯全站只有這一份):只有 claimable 的獎勵可領;領取後狀態變 claimed,金額加到該幣種的真實餘額(cash),
-     彩金與其他幣種不變、不新增流水要求。回傳 { count, total }(領了幾筆、金額合計)。不檢查登入、不發通知、不出提示,由呼叫端負責 */
-  const claimOne = (r) => {
-    const w = r && UI.state && UI.state.wallets && UI.state.wallets[r.currency_code];
-    if (!r || r.status !== 'claimable' || !w) return { count: 0, total: 0 };
-    r.status = 'claimed';
-    w.cash += r.amount;
-    return { count: 1, total: r.amount };
+  /* REQ-0078 R-01:現在時間的單一來源(預設裝置現在時間;測試覆寫 UI.vip.clock 來固定日期)。「今天」= 裝置當地日期 YYYY-MM-DD(不用 UTC);
+     下面的函式都經 UI.vip.clock()(物件屬性)取時間,不傳 now 就用它 */
+  const CHECKIN_DAILY_EXP = 1; /* 每天簽到給的 VIP 經驗點數(示意值,之後由後台設定;REQ-0078 R-06) */
+  const clock = () => new Date();
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const nowOf = (now) => (now && typeof now.getTime === 'function' && !Number.isNaN(now.getTime()) ? now : UI.vip.clock());
+  const today = (now) => ymd(nowOf(now));
+  /* 領獎期限:end_at 沒有值不會逾期;今天大於 end_at 才逾期(期限當天仍可領) */
+  const expired = (endAt, now) => (typeof endAt === 'string' && endAt !== '' && today(now) > endAt);
+  const rewards = () => MOCK.vipRewards || [];
+  /* 看得到的 VIP 獎勵:已領取的照常顯示;可領取或進行中而已逾期的不列 */
+  const visibleRewards = (now) => rewards().filter((r) => r.status === 'claimed' || !expired(r.end_at, now));
+  const claimable = (now) => rewards().filter((r) => r.status === 'claimable' && !expired(r.end_at, now));
+  /* 獎勵的說明文字(獎勵面板與 VIP 頁共用):進行中且有簽到天數門檻 → 本月簽到說明;進行中 → 升級後開放;有期限才寫領取期限,沒有就只寫摘要;opts.noDeadline(REQ-0088,獎勵面板用)一律只寫摘要 */
+  const rewardDesc = (r, opts) => {
+    const summary = UI.td(r.summary);
+    if (r.status === 'in_progress') return r.days ? UI.t('vip.reward.checkin.locked', '本月簽到滿 {days} 天可領取', { days: r.days }) : UI.t('vip.reward.locked', '{summary}(升級後開放)', { summary });
+    return r.end_at && !(opts && opts.noDeadline) ? UI.t('vip.reward.deadline', '{summary} · 領取期限 {end}', { summary, end: r.end_at }) : summary;
   };
-  const claim = (contentId) => claimOne((MOCK.vipRewards || []).find((r) => r.content_id === contentId));
-  const claimAll = () => claimable().reduce((acc, r) => { const x = claimOne(r); return { count: acc.count + x.count, total: acc.total + x.total }; }, { count: 0, total: 0 });
+  /* REQ-0078 R-05:領取失敗的提示文字(單筆領取、全部領取共用);代碼不認得時用「目前無法領取」 */
+  const claimError = (code) => (code === 'REWARD_ALREADY_CLAIMED' ? UI.t('rewards.err.claimed', '這筆獎勵已經領取過了')
+    : code === 'REWARD_EXPIRED' ? UI.t('rewards.err.expired', '這筆獎勵已超過領取期限')
+      : UI.t('rewards.err.notclaimable', '目前無法領取這筆獎勵'));
+
+  /* 領取(REQ-0004 R-01、R-02;領取邏輯全站只有這一份):只有 claimable 而且沒逾期的獎勵可領;先檢查、再改狀態、再入帳(金額用 UI.money.add);
+     領取後狀態變 claimed,金額依獎勵的 turnover_multiple 進真實餘額(cash,倍數 0)或彩金(bonus,倍數大於 0,REQ-0086),其他幣種不變、不新增出金流水要求。有 exp_amount 的獎勵(簽到額外獎勵)另把經驗加到 member.vip.exp 與 exp_sources.checkin;不重算升降級。
+     成功回傳 { count: 1, total, grant_id?(進彩金時), exp_amount?(有額外經驗時) };失敗回傳 { count: 0, total: 0, error_code }:已領取 REWARD_ALREADY_CLAIMED、已逾期 REWARD_EXPIRED、其餘 REWARD_NOT_CLAIMABLE。
+     不檢查登入、不發通知、不出提示,由呼叫端負責 */
+  const claimOne = (r, now) => {
+    const fail = (error_code) => ({ count: 0, total: 0, error_code });
+    if (!r) return fail('REWARD_NOT_CLAIMABLE');
+    if (r.status === 'claimed') return fail('REWARD_ALREADY_CLAIMED');
+    if (expired(r.end_at, now) && (r.status === 'claimable' || r.status === 'in_progress')) return fail('REWARD_EXPIRED');
+    const w = UI.state && UI.state.wallets && UI.state.wallets[r.currency_code];
+    if (r.status !== 'claimable' || !w) return fail('REWARD_NOT_CLAIMABLE');
+    r.status = 'claimed';
+    /* REQ-0086:帶流水倍數的獎勵先進彩金並建一筆鎖定中的派發紀錄(UI.bonus.grant),倍數 0 或不符條件回 null → 照舊進真實餘額 */
+    const g = UI.bonus.grant({ content_id: r.content_id, currency_code: r.currency_code, amount: r.amount }, r.turnover_multiple, now);
+    if (!g) w.cash = UI.money.add(w.cash, r.amount);
+    const res = { count: 1, total: r.amount };
+    if (g) res.grant_id = g.grant_id;
+    const exp = Number(r.exp_amount);
+    if (exp > 0) {
+      const vip = MOCK.member && MOCK.member.vip;
+      if (vip) {
+        vip.exp = (Number(vip.exp) || 0) + exp;
+        vip.exp_sources = vip.exp_sources || {};
+        vip.exp_sources.checkin = (Number(vip.exp_sources.checkin) || 0) + exp;
+      }
+      res.exp_amount = exp;
+    }
+    return res;
+  };
+  const claim = (contentId, now) => claimOne(rewards().find((r) => r.content_id === contentId), now);
+  /* 全部領取:回傳 { count, total, items };items 逐筆列出領到什麼(content_id、title、amount、currency_code,有額外經驗時 exp_amount);total 不分幣種直接相加,不拿來顯示 */
+  const claimAll = (now) => claimable(now).reduce((acc, r) => {
+    const x = claimOne(r, now); if (!x.count) return acc;
+    const item = { content_id: r.content_id, title: UI.td(r.title), amount: r.amount, currency_code: r.currency_code };
+    if (x.exp_amount) item.exp_amount = x.exp_amount;
+    return { count: acc.count + 1, total: UI.money.add(acc.total, x.total), items: [...acc.items, item] };
+  }, { count: 0, total: 0, items: [] });
   /* 入口上的可領取數量文字(R-05):0 → 空字串;1~9 → 數字;10 以上 → 9+ */
   const claimBadge = (n) => (n > 9 ? '9+' : n > 0 ? String(n) : '');
 
   UI.vip = { levels, config: cfg, at, upper, isLowest, isTop, name: nameOf, barMax, expPercent, keepLine, keepState, keepMarkPct,
-    points, status, diff, perkPanel, perkText, expWays, parseLocal, periodEnd, settleEnd, formatRemain, rules, summary, claimable, claim, claimAll, claimBadge,
+    points, status, diff, perkPanel, perkText, expWays, parseLocal, periodEnd, settleEnd, formatRemain, rules, summary, CHECKIN_DAILY_EXP, clock, today, expired, visibleRewards, rewardDesc, claimError, claimable, claim, claimAll, claimBadge,
     formatExp: fmtExp, formatRate: fmtRate, formatPct: fmtPct };
 })();

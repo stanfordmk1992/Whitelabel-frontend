@@ -12,3 +12,13 @@
 @media (max-width: 959px) {
   .ui-banner { margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0; }
 }
+@media (min-width: 960px) {
+  .ui-banner--multi { isolation: isolate; margin: calc(var(--space-6) * -1) calc(50% - 50cqw) 0; padding: var(--space-6) 0 var(--space-4); background: transparent; overflow: hidden; cursor: grab; } /* 橫幅:貼頂、左右鋪滿捲動區;卡片仍在內容寬度內(REQ-0057) */
+  .ui-banner--multi::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--banner-pattern);
+    -webkit-mask: url(../assets/home/banner-pattern.svg) center / cover no-repeat; mask: url(../assets/home/banner-pattern.svg) center / cover no-repeat; } /* 花紋:單色 SVG 當遮罩,顏色來自變數 */
+  .ui-banner--multi::after { height: 60px; z-index: 1; background: linear-gradient(0deg, var(--banner-fade), transparent); opacity: 1; } /* 底部黑色漸層 */
+  .ui-banner--multi .ui-banner__viewport { position: relative; z-index: 2; overflow: hidden; width: calc(min(100cqw, 1280px) - 2 * var(--space-6)); margin: 0 auto; }
+  .ui-banner--multi .ui-banner__track { gap: var(--space-3); }
+  .ui-banner--multi .ui-banner__slide { width: calc((100% - 2 * var(--space-3)) / var(--ui-banner-per-view)); border-radius: var(--radius-lg); }
+  .ui-banner--multi .ui-banner__dots { position: relative; bottom: auto; z-index: 2; margin-top: var(--space-3); }
+}

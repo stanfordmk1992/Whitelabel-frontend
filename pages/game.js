@@ -4,14 +4,27 @@ Pages.game = function (code) {
   const g = MOCK.games.find((x) => x.game_code === code);
   if (!g) return h('div', { class: 'page' }, UI.backBar({ fallback: '#/games' }), h('div', { class: 'lobby-empty' }, UI.t('game.notfound', '找不到這款遊戲。')));
   const cat = MOCK.categories.find((c) => c.category === g.category);
-  /* 不依幣種隱藏、不阻擋:點擊後只驗證當前幣種對應錢包的餘額,為 0 → 引導充值或換匯 */
-  const launch = () => {
+  if (UI.track && UI.track.fresh()) UI.track('game_view', { game_code: g.game_code }); /* 只在新進入時記:語言、登入狀態改變而重畫不重複記 */
+  /* 不依幣種隱藏、不阻擋:真錢模式點擊後只驗證當前幣種對應錢包的餘額,為 0 → 引導充值或換匯;試玩不檢查餘額、不開引導(REQ-0079 80-R-01) */
+  const launch = (mode) => {
     const cur = UI.state.currency, w = UI.state.wallets[cur];
-    if (w.cash + w.bonus <= 0) return Features.guideFunds({ game: g });
-    UI.toast(UI.t('game.enter.toast', '以 {cur} 錢包進入', { cur }));
+    if (mode === 'real' && w.cash + w.bonus <= 0) {
+      if (UI.track) UI.track('game_launch_blocked', { game_code: g.game_code, play_mode: mode, error_code: 'INSUFFICIENT_BALANCE', currency_code: cur });
+      return Features.guideFunds({ game: g });
+    }
+    /* REQ-0065 65-R-01:通過檢查後進載入畫面 #/play/代碼?mode=real|demo(不再提示進入的 toast);game_launch_success 改在載入完成時由 pages/play.js 記 */
+    location.hash = `#/play/${g.game_code}?mode=${mode}`;
   };
-  const playReal = () => Features.requireLogin(launch);
-  const playDemo = () => (g.demo_available ? launch() : UI.toast(UI.t('game.nodemo', '此遊戲不提供試玩')));
+  const playReal = () => {
+    if (UI.track) UI.track('game_launch_click', { game_code: g.game_code, play_mode: 'real' });
+    Features.requireLogin(() => launch('real'));
+  };
+  const playDemo = () => {
+    if (UI.track) UI.track('game_launch_click', { game_code: g.game_code, play_mode: 'demo' });
+    if (g.demo_available) return launch('demo');
+    UI.toast(UI.t('game.nodemo', '此遊戲不提供試玩'));
+    if (UI.track) UI.track('game_launch_blocked', { game_code: g.game_code, play_mode: 'demo', error_code: 'DEMO_NOT_AVAILABLE' });
+  };
   const related = MOCK.games.filter((x) => x.category === g.category && x.game_code !== g.game_code).slice(0, 6);
 
   return h('div', { class: 'page page--wide' },

@@ -16,9 +16,11 @@ window.Features = window.Features || {};
       body: UI.h('div'),
       onClose: () => { if (widget && widget.destroy) widget.destroy(); if (!passed && onCancel) onCancel(); },
     });
+    if (UI.track) UI.track('challenge_show', { challenge_level: level });
     widget = Features.challengeProviders[Features.challengeProviderName]({
       level,
-      onResult: ({ result, retry }) => {
+      onResult: ({ result, retry, reason }) => {
+        if (UI.track) UI.track('challenge_result', { challenge_level: level, challenge_result: result, error_code: reason }); /* reason 是失敗原因(錯誤代碼),通過時沒有 */
         if (result === 'passed') { passed = true; m.close(); if (onPass) onPass(); }
         else if (retry && ++fails >= 3) { m.close(); UI.toast(UI.t('challenge.toomany', '驗證失敗次數過多,請稍後再試')); }
       },

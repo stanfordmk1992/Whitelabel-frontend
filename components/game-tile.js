@@ -7,7 +7,7 @@
   UI.gameTile = function (game, opts) {
     const cat = (MOCK.categories || []).find((c) => c.category === game.category);
     const artOnly = !!cat && cat.group === 'casino';
-    return UI.h('a', { class: 'ui-tile', href: `#/game/${game.game_code}`, 'aria-label': UI.td(game.name), 'data-game': game.game_code, style: `--tile-color:${game.theme_color || 'var(--brand-500)'}` },
+    return UI.h('a', { class: 'ui-tile', href: `#/game/${game.game_code}`, 'aria-label': UI.td(game.name), 'data-game': game.game_code, onClick: () => { if (UI.track) UI.track('game_tile_click', { game_code: game.game_code }); }, style: `--tile-color:${game.theme_color || 'var(--brand-500)'}` },
       UI.h('span', { class: 'ui-tile__art' },
         UI.h('img', { src: game.image_url, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }),
         game.tag && !(opts && opts.hideTag) ? UI.h('span', { class: 'ui-tile__tag' }, UI.badge({ label: game.tag === 'hot' ? UI.t('footer.hot', '熱門') : UI.t('footer.newgame', '新遊戲'), tone: game.tag })) : null,

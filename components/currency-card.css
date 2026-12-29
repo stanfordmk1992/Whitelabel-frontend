@@ -1,6 +1,10 @@
-.ui-curcard { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.ui-curcard { position: relative; display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4); background: var(--glass-surface); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
 .ui-curcard.is-current { background: var(--active-bg); border-color: var(--active-border); }
-.ui-curcard__head { display: flex; align-items: center; justify-content: space-between; }
-.ui-curcard__amt { font-size: var(--fs-24); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-.ui-curcard__note { margin: 0; color: var(--text-muted); font-size: var(--fs-12); }
-.ui-curcard__acts { display: flex; gap: var(--space-2); }
+/* 「當前」標記:貼在右上角、跨在上邊框(絕對定位,不佔版面);標記自己的底色蓋住邊框線 */
+.ui-curcard__tag { position: absolute; top: calc(-1 * var(--space-2)); right: var(--space-4); line-height: 0; }
+.ui-curcard__amt { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-24); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.ui-curcard__amt > .num { min-width: 0; }
+.ui-curcard__amt--fs20 { font-size: var(--fs-20); }
+.ui-curcard__amt--fs18 { font-size: var(--fs-18); }
+.ui-curcard__amt--fs16 { font-size: var(--fs-16); }
+.ui-curcard__amt--fs14 { font-size: var(--fs-14); }

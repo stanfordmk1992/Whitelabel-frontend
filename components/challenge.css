@@ -1,16 +1,23 @@
-/* 元件:Challenge — 挑戰驗證區塊(滑動 / 文字兩種模式) */
+/* 元件:Challenge — 挑戰驗證區塊(滑塊拼圖 / 文字兩種模式;REQ-0081:light 的上方底圖區與拼圖塊,下方沿用軌道、填色、滑塊) */
 .ui-chal { display: grid; gap: var(--space-3); }
 .ui-chal__hint { font-size: var(--fs-14); color: var(--text-secondary); }
 .ui-chal__track { position: relative; height: 44px; background: var(--bg-raised); border: 1px solid var(--border-default);
   border-radius: var(--radius-pill); overflow: hidden; touch-action: none; user-select: none; }
 .ui-chal__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--success) 28%, transparent); }
-.ui-chal__label { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--fs-12); color: var(--text-muted); pointer-events: none; }
+.ui-chal__label { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 var(--space-3) 0 52px; text-align: center; line-height: 1.25; font-size: var(--fs-12); color: var(--text-muted); pointer-events: none; }
 .ui-chal__knob { position: absolute; top: 0; left: 0; width: 44px; height: 100%; display: grid; place-items: center; cursor: grab;
   background: var(--action-primary); color: var(--action-primary-text); border: 0; }
 .ui-chal__knob:active { cursor: grabbing; }
 .ui-chal__knob:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .ui-chal.is-passed .ui-chal__track { border-color: var(--success); }
 .ui-chal.is-passed .ui-chal__label { color: var(--text-success); }
+.ui-chal__stage { position: relative; width: 100%; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--bg-raised); touch-action: none; user-select: none; }
+.ui-chal__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.ui-chal__gap, .ui-chal__piece { position: absolute; left: 0; top: 0; box-sizing: border-box; border-radius: var(--radius-sm); pointer-events: none; }
+.ui-chal__gap { background: var(--scrim); border: 2px dashed var(--on-art-text); }
+.ui-chal__piece { border: 2px solid var(--on-art-text); box-shadow: var(--elev-1); background-repeat: no-repeat; background-origin: border-box; will-change: transform; }
+.ui-chal.is-passed .ui-chal__piece { border-color: var(--success); }
+.ui-chal.is-passed .ui-chal__gap { opacity: 0; }
 .ui-chal__q { font-size: var(--fs-16); color: var(--text-primary); }
 .ui-chal__timer { font-size: var(--fs-12); color: var(--text-muted); }
 .ui-chal__switch { justify-self: start; }

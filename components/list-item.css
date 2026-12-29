@@ -12,3 +12,17 @@ a.ui-li:hover, button.ui-li:hover { background: var(--glass-raised); }
 /* 目前(REQ-0046,語言選單):底色與字色比照導覽項的目前狀態;右側勾選用連結色 */
 .ui-li.is-active, a.ui-li.is-active:hover, button.ui-li.is-active:hover { background: var(--active-bg); color: var(--active-text); }
 .ui-li.is-active > .ui-icon:last-child { color: var(--text-link); }
+/* aside(REQ-0058):右側兩行靠右(上行金額、下行標籤),寬度最多占列的 40%;上行片段不斷行,放不下時整段折到下一行 */
+.ui-li__aside { flex: none; display: grid; justify-items: end; gap: 2px; max-width: 40%; text-align: right; }
+.ui-li__aside-top { font-size: var(--fs-14); font-weight: 600; color: var(--text-primary); }
+.ui-li__aside-top--muted { color: var(--text-muted); }
+.ui-li__aside-top--success { color: var(--text-success); }
+.ui-li__seg { display: inline-block; white-space: nowrap; }
+/* detail(REQ-0058):「名稱—值」詳情列;名稱靠左、值靠右可換行,地址、鏈上交易編號等長字串可在任意處斷行;值是連結(a)時用連結色 */
+.ui-li--detail { align-items: flex-start; min-height: 0; }
+.ui-li--detail .ui-li__main { flex: 0 1 38%; }
+.ui-li--detail .ui-li__title { font-weight: 400; color: var(--text-secondary); }
+.ui-li--detail .ui-li__meta { flex: 1 1 0; min-width: 0; text-align: right; white-space: normal; overflow-wrap: anywhere; font-size: var(--fs-14); color: var(--text-primary); }
+a.ui-li--detail .ui-li__meta { color: var(--text-link); }
+/* lead(REQ-0083):前置節點(例:幣種圖標),不加底色方塊 */
+.ui-li__lead { flex: none; display: grid; place-items: center; line-height: 0; }
